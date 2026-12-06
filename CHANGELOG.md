@@ -2,8 +2,8 @@
 
 Phiên bản của **nội dung học** (màn *Học kiến thức* và *Lộ trình thi*), tách khỏi phiên bản mã nguồn.
 Số phiên bản hiện tại nằm ở `KNOWLEDGE_VERSION` trong
-[`src/app/core/knowledge.ts`](src/app/core/knowledge.ts) và hiện trên nhãn **KIẾN THỨC vX.Y.Z** ở đầu
-màn Học kiến thức.
+[`src/app/core/knowledge.ts`](src/app/core/knowledge.ts) và hiện ở ô **Phiên bản kiến thức** đầu màn
+Học kiến thức.
 
 Quy tắc đánh số:
 
@@ -17,6 +17,47 @@ Mỗi lần cập nhật: tăng `KNOWLEDGE_VERSION`, đổi `KNOWLEDGE_CHECKED`,
 `KNOWLEDGE_CHANGELOG` (hiện trong app) và vào đầu file này.
 
 ---
+
+## v2.1.0 — 06/12/2026
+
+Hình minh hoạ và trình bày lại cho dễ đọc. Nội dung kiến thức không đổi so với v2.0.0.
+
+**15 hình minh hoạ tự vẽ (SVG)** gắn vào 28 chủ đề, đổi màu theo 4 chế độ giao diện, có cả tiếng Việt
+và tiếng Anh, tải lười khi cuộn tới (`src/app/components/diagram.ts`, ánh xạ ở `src/app/core/diagrams.ts`):
+
+| Hình | Ở đâu |
+|---|---|
+| Dòng thời gian dịch vụ ngừng và kỳ thi (09/2025 → 09/2028) | đầu màn Học kiến thức |
+| Tỉ trọng hai phần của AI-901 | khung đề AI-901 |
+| Workload theo dữ liệu đầu vào | w-overview |
+| 6 nguyên tắc AI có trách nhiệm + từ khoá | rai-overview |
+| Regression / classification / clustering | ml-techniques, ml-regression, ml-classification, ml-clustering |
+| Chia train / validation theo hàng | ml-train-validate |
+| Confusion matrix + công thức chỉ số | ml-evaluate |
+| Token → embedding → Transformer → từ kế tiếp | ml-transformer, gen-models |
+| Cùng một ảnh, 4 bài toán thị giác | w-cv, cv-classification, cv-object-detection, cv-ocr, cv-face |
+| Luồng knowledge mining (Foundry IQ) | w-search |
+| Một câu, 4 kiểu phân tích văn bản | w-nlp, nlp-keyphrase, nlp-entity, nlp-sentiment, nlp-language-detect, nlp-language-service |
+| Các năng lực giọng nói | nlp-speech, nlp-speech-service |
+| RAG | gen-prompt |
+| Agent (mô hình + hướng dẫn + công cụ) | w-conversational, gen-foundry |
+| Content Understanding | w-doc |
+
+Chọn tự vẽ thay vì lấy ảnh trên mạng: ảnh Microsoft Learn/blog có bản quyền, link ngoài dễ chết, không
+đổi màu theo chế độ tối và không song ngữ.
+
+**Trình bày**
+
+- Đầu trang: tiêu đề, 4 ô thông tin (Kỳ thi / Phiên bản kiến thức / Phạm vi / Nội dung gốc), chú giải
+  ý nghĩa các nhãn.
+- Mỗi chủ đề chia khối có nhãn: Mục tiêu đề thi → Nội dung chính (gạch đầu dòng) → Hình → Cập nhật →
+  Tài liệu và luyện tập.
+- Ghi chú cập nhật: câu đầu (ý chính) in đậm, các câu sau thành gạch đầu dòng, nền tô theo loại.
+- Mức ưu tiên: chủ đề thuộc AI-901 có vạch nhấn bên trái, chủ đề đã ngừng bị làm mờ; mỗi phần thi ghi
+  “AI-901: x/y chủ đề” hoặc “Không thi trong AI-901”.
+- Đề cương AI-901: tiếng Anh và tiếng Việt tách dòng, danh sách đánh số, chủ đề liên quan thành nút.
+- Màn hình nhỏ: nhãn xuống dòng dưới tên chủ đề, ô thông tin xếp một cột.
+- Nâng ngưỡng cảnh báo CSS component lên 12 kB (lỗi 16 kB).
 
 ## v2.0.0 — 06/12/2026
 

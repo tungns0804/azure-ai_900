@@ -48,3 +48,16 @@ export function fmtDate(iso: string): string {
 export function letterFor(i: number): string {
   return String.fromCharCode(97 + i);
 }
+
+/**
+ * Tách một đoạn văn thành các câu để hiển thị dạng gạch đầu dòng.
+ * Chỉ cắt sau dấu . ! ? khi câu sau bắt đầu bằng chữ hoa, chữ số hoặc dấu ngoặc kép,
+ * và bỏ qua các viết tắt e.g. / i.e. / vs.
+ */
+const SENTENCE_SPLIT = /(?<=[.!?])(?<!\b(?:e\.g|i\.e|vs)\.)\s+(?=[\p{Lu}\d“"(])/u;
+export function sentences(text: string): string[] {
+  return text
+    .split(SENTENCE_SPLIT)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}

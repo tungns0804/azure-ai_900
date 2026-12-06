@@ -19,7 +19,7 @@
 
 import type { Bi } from './plan';
 
-export const KNOWLEDGE_VERSION = '2.0.0';
+export const KNOWLEDGE_VERSION = '2.1.0';
 /** ngày đối chiếu nguồn Microsoft gần nhất (YYYY-MM-DD) */
 export const KNOWLEDGE_CHECKED = '2026-12-06';
 
@@ -88,6 +88,25 @@ export interface KnowledgeRelease {
 }
 
 export const KNOWLEDGE_CHANGELOG: KnowledgeRelease[] = [
+  {
+    version: '2.1.0',
+    date: '2026-12-06',
+    title: ['Hình minh hoạ và trình bày dễ đọc', 'Diagrams and an easier-to-read layout'],
+    changes: [
+      [
+        'Thêm 15 hình minh hoạ tự vẽ cho 28 chủ đề: dòng thời gian dịch vụ ngừng, tỉ trọng AI-901, workload theo dữ liệu đầu vào, 6 nguyên tắc AI có trách nhiệm, regression/classification/clustering, chia train/validation, confusion matrix, Transformer, 4 bài toán thị giác, knowledge mining, phân tích văn bản, speech, RAG, agent, Content Understanding.',
+        'Added 15 hand-drawn diagrams across 28 topics: retirement timeline, AI-901 weights, workloads by input data, the 6 responsible AI principles, regression/classification/clustering, train/validation split, confusion matrix, Transformer, 4 vision tasks, knowledge mining, text analysis, speech, RAG, agents, Content Understanding.',
+      ],
+      [
+        'Trình bày lại màn Học kiến thức: mỗi chủ đề chia thành Mục tiêu đề thi / Nội dung chính / Hình / Cập nhật / Tài liệu; mô tả tách thành gạch đầu dòng; ý chính của ghi chú cập nhật in đậm; chú giải ý nghĩa các nhãn.',
+        'Reworked the Study screen: each topic is split into Exam objective / Key points / Diagram / Update / Docs; overviews become bullet points; the key fact of each update note is bold; a legend explains the badges.',
+      ],
+      [
+        'Đánh dấu mức ưu tiên: chủ đề thuộc AI-901 có vạch nhấn, chủ đề đã ngừng bị làm mờ, mỗi phần thi ghi số chủ đề thuộc AI-901.',
+        'Priority cues: AI-901 topics get an accent stripe, retired topics are dimmed, and every domain shows how many of its topics are in AI-901.',
+      ],
+    ],
+  },
   {
     version: '2.0.0',
     date: '2026-12-06',
