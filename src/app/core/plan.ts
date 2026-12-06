@@ -9,6 +9,8 @@
  * targeting AI-901 (AI-900 was retired on 30 June 2026). Every string is a [vi, en] pair.
  */
 
+import type { DiagramName } from './diagrams';
+
 export type Bi = readonly [string, string];
 
 export interface PlanLink {
@@ -23,6 +25,8 @@ export interface PlanTask {
   links?: PlanLink[];
   /** phần thi trong app (d1…d5) để mở nhanh màn luyện tập */
   practice?: string[];
+  /** hình minh hoạ mở được ngay dưới việc này */
+  diagram?: DiagramName;
 }
 
 export interface PlanPhase {
@@ -34,6 +38,8 @@ export interface PlanPhase {
   end: string;
   /** tỉ trọng đề thi của phần này, nếu có */
   weight?: string;
+  /** hình minh hoạ hiện luôn ở đầu tuần */
+  diagram?: DiagramName;
   tasks: PlanTask[];
 }
 
@@ -61,7 +67,8 @@ const PRACTICE_LINK: PlanLink = {
   url: PLAN_URLS.practice,
 };
 
-export const PLAN_FACTS: ReadonlyArray<{ k: Bi; v: Bi }> = [
+/** tone: alert = cần làm ngay, good = mốc tích cực */
+export const PLAN_FACTS: ReadonlyArray<{ k: Bi; v: Bi; tone?: 'alert' | 'good' }> = [
   {
     k: ['Đề thi', 'Exam'],
     v: [
@@ -80,13 +87,14 @@ export const PLAN_FACTS: ReadonlyArray<{ k: Bi; v: Bi }> = [
       'Weekdays 1–1.5 h, weekends 2–3 h (about 35–40 h in total)',
     ],
   },
-  { k: ['Điểm đậu', 'Passing score'], v: ['700/1000', '700/1000'] },
+  { k: ['Điểm đậu', 'Passing score'], v: ['700/1000', '700/1000'], tone: 'good' },
   {
     k: ['Ngôn ngữ', 'Language'],
     v: [
       'Không có tiếng Việt — thi tiếng Anh và xin thêm 30 phút (trước khi đặt lịch)',
       'No Vietnamese version — sit it in English and request 30 extra minutes (before booking)',
     ],
+    tone: 'alert',
   },
   {
     k: ['Cấu trúc đề', 'Exam outline'],
@@ -163,6 +171,7 @@ export const PLAN_PHASES: PlanPhase[] = [
   },
   {
     id: 'w1',
+    diagram: 'ai901-weights',
     label: ['TUẦN 1', 'WEEK 1'],
     title: ['Khái niệm AI', 'AI concepts'],
     weight: '40–45%',
@@ -171,6 +180,7 @@ export const PLAN_PHASES: PlanPhase[] = [
     tasks: [
       {
         id: 'w1-rai',
+        diagram: 'rai-six',
         text: [
           'AI có trách nhiệm: 6 nguyên tắc (fairness, reliability & safety, privacy & security, inclusiveness, transparency, accountability) — nhận ra nguyên tắc nào từ một tình huống.',
           'Responsible AI: the six principles (fairness, reliability & safety, privacy & security, inclusiveness, transparency, accountability) — spot which one a scenario describes.',
@@ -179,6 +189,7 @@ export const PLAN_PHASES: PlanPhase[] = [
       },
       {
         id: 'w1-genai',
+        diagram: 'transformer',
         text: [
           'AI tạo sinh hoạt động thế nào: token, embedding, transformer; các tham số temperature, top_p, max_tokens.',
           'How generative AI works: tokens, embeddings, transformers; the temperature, top_p and max_tokens parameters.',
@@ -194,6 +205,7 @@ export const PLAN_PHASES: PlanPhase[] = [
       },
       {
         id: 'w1-workloads',
+        diagram: 'workload-input',
         text: [
           'Các loại bài toán AI: tạo sinh và agent, phân tích văn bản (key phrase, entity, sentiment, summarization), giọng nói, thị giác, trích xuất thông tin.',
           'AI workloads: generative and agentic AI, text analysis (key phrases, entities, sentiment, summarization), speech, vision, information extraction.',
@@ -225,6 +237,7 @@ export const PLAN_PHASES: PlanPhase[] = [
   },
   {
     id: 'w2',
+    diagram: 'foundry-lab',
     label: ['TUẦN 2', 'WEEK 2'],
     title: ['Foundry: tạo sinh & agent', 'Foundry: generative AI & agents'],
     weight: '55–60%',
@@ -254,6 +267,7 @@ export const PLAN_PHASES: PlanPhase[] = [
       },
       {
         id: 'w2-agent',
+        diagram: 'agent',
         text: [
           'Tạo và kiểm thử một agent trên Foundry portal, rồi viết client app gọi agent đó.',
           'Create and test an agent in the Foundry portal, then write a client app that calls it.',
@@ -261,6 +275,7 @@ export const PLAN_PHASES: PlanPhase[] = [
       },
       {
         id: 'w2-modules',
+        diagram: 'rag',
         text: ['Học module Foundry IQ và voice agents.', 'Work through the Foundry IQ and voice agents modules.'],
         links: [
           { label: ['Foundry IQ', 'Foundry IQ'], url: `${MOD}/get-started-foundry-iq/` },
@@ -290,6 +305,7 @@ export const PLAN_PHASES: PlanPhase[] = [
     tasks: [
       {
         id: 'w3-text',
+        diagram: 'text-analysis',
         text: [
           'Phân tích văn bản: ứng dụng nhỏ dùng Azure Language và dùng mô hình tạo sinh.',
           'Text analysis: a small app using Azure Language and a generative model.',
@@ -298,6 +314,7 @@ export const PLAN_PHASES: PlanPhase[] = [
       },
       {
         id: 'w3-speech',
+        diagram: 'speech',
         text: [
           'Giọng nói: Azure Speech in Foundry Tools (STT/TTS), gửi prompt bằng giọng nói cho mô hình đa phương thức.',
           'Speech: Azure Speech in Foundry Tools (STT/TTS) and spoken prompts to a multimodal model.',
@@ -306,6 +323,7 @@ export const PLAN_PHASES: PlanPhase[] = [
       },
       {
         id: 'w3-vision',
+        diagram: 'cv-tasks',
         text: [
           'Thị giác: đưa ảnh vào prompt của mô hình đa phương thức, sinh ảnh bằng mô hình tạo sinh.',
           'Vision: put images in prompts to a multimodal model and generate images with a generative model.',
@@ -314,6 +332,7 @@ export const PLAN_PHASES: PlanPhase[] = [
       },
       {
         id: 'w3-cu',
+        diagram: 'content-understanding',
         text: [
           'Content Understanding: trích xuất thông tin từ tài liệu và biểu mẫu, từ ảnh, từ âm thanh và video.',
           'Content Understanding: extract information from documents and forms, images, audio and video.',
@@ -337,6 +356,7 @@ export const PLAN_PHASES: PlanPhase[] = [
   },
   {
     id: 'w4',
+    diagram: 'exam-week',
     label: ['TUẦN THI', 'EXAM WEEK'],
     title: ['Ôn lại và đi thi', 'Review and sit the exam'],
     start: '2026-12-14',

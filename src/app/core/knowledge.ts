@@ -19,7 +19,7 @@
 
 import type { Bi } from './plan';
 
-export const KNOWLEDGE_VERSION = '2.1.0';
+export const KNOWLEDGE_VERSION = '2.2.0';
 /** ngày đối chiếu nguồn Microsoft gần nhất (YYYY-MM-DD) */
 export const KNOWLEDGE_CHECKED = '2026-12-06';
 
@@ -88,6 +88,29 @@ export interface KnowledgeRelease {
 }
 
 export const KNOWLEDGE_CHANGELOG: KnowledgeRelease[] = [
+  {
+    version: '2.2.0',
+    date: '2026-12-06',
+    title: ['Lộ trình thi dễ đọc hơn, có hình minh hoạ', 'Exam plan made easier to read, with diagrams'],
+    changes: [
+      [
+        'Màn Lộ trình thi: đếm ngược số ngày tới ngày thi và tiến độ bằng số lớn, ô thông tin kỳ thi tô màu theo mức quan trọng, mỗi tuần có nhãn ngày, tỉ trọng đề và thanh tiến độ riêng.',
+        'Exam plan screen: a big countdown and progress figure, colour-coded exam facts, and every week shows its dates, exam weight and its own progress bar.',
+      ],
+      [
+        'Mỗi việc cần làm: ý chính in đậm, phần giải thích xuống dòng; 9 việc có nút mở hình minh hoạ liên quan.',
+        'Every task: the key action in bold with the explanation below; 9 tasks have a button that opens a related diagram.',
+      ],
+      [
+        'Thêm 3 hình: lịch 4 tuần dạng Gantt (vạch hôm nay và ngày thi), các bước lab Foundry kèm đoạn code Python minh hoạ, quy trình tuần thi (đậu / chưa đậu / thi lại sau 24 giờ).',
+        'Added 3 diagrams: a Gantt view of the 4 weeks (today and exam-day markers), the Foundry lab steps with a sample Python snippet, and the exam-week flow (pass / fail / retake after 24 hours).',
+      ],
+      [
+        '“Dễ mất điểm” thành thẻ đánh số có dòng thời gian dịch vụ ngừng; “Tài liệu chính” thành lưới thẻ link.',
+        '“Common pitfalls” become numbered cards with the retirement timeline; “Key resources” become a grid of link cards.',
+      ],
+    ],
+  },
   {
     version: '2.1.0',
     date: '2026-12-06',

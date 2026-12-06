@@ -20,7 +20,10 @@ export type DiagramName =
   | 'speech'
   | 'rag'
   | 'agent'
-  | 'content-understanding';
+  | 'content-understanding'
+  | 'plan-gantt'
+  | 'foundry-lab'
+  | 'exam-week';
 
 export const TOPIC_DIAGRAMS: Record<string, DiagramName[]> = {
   /* d1 */

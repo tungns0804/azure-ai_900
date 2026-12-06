@@ -18,6 +18,34 @@ Mỗi lần cập nhật: tăng `KNOWLEDGE_VERSION`, đổi `KNOWLEDGE_CHECKED`,
 
 ---
 
+## v2.2.0 — 06/12/2026
+
+Màn **Lộ trình thi** trình bày lại theo cùng cách với màn Học kiến thức. Nội dung lộ trình không đổi.
+
+**Trình bày**
+
+- Đầu trang: tiêu đề lớn; đếm ngược số ngày tới ngày thi và % tiến độ bằng số to; 7 ô thông tin kỳ thi tô
+  màu theo mức quan trọng (Đề thi — đỏ, chiếm cả hàng; Ngôn ngữ — vàng, cần làm trước khi đặt lịch;
+  Điểm đậu — xanh).
+- Mỗi tuần: nhãn tuần, ngày, tỉ trọng đề, “Tuần này” / “Đã xong”, số việc và thanh tiến độ riêng; tuần
+  hiện tại có viền nhấn, tuần đã xong có vạch xanh.
+- Mỗi việc: ý chính in đậm, phần giải thích xuống dòng chữ nhạt; việc đã tích bị gạch và làm mờ.
+- “Dễ mất điểm” thành 4 thẻ đánh số (tiêu đề đậm + giải thích) kèm dòng thời gian dịch vụ ngừng.
+- “Tài liệu chính” thành lưới thẻ link có tên miền.
+
+**Hình minh hoạ**
+
+| Hình | Ở đâu |
+|---|---|
+| Lịch 4 tuần dạng Gantt, vạch “Hôm nay” và cờ ngày thi (tự cập nhật theo ngày) | đầu trang |
+| Tỉ trọng hai phần của AI-901 | Tuần 1 |
+| Các bước lab Foundry + đoạn code Python minh hoạ (endpoint, credential, model, messages) | Tuần 2 |
+| Quy trình tuần thi: ôn → sandbox → kiểm tra thiết bị → thi → đậu / chưa đậu (thi lại sau ≥ 24 giờ) | Tuần thi |
+| Dòng thời gian dịch vụ ngừng | Dễ mất điểm |
+| Nút “Xem hình minh hoạ” dùng lại hình của màn Học kiến thức | 9 việc: w1-rai, w1-genai, w1-workloads, w2-agent, w2-modules, w3-text, w3-speech, w3-vision, w3-cu |
+
+Đoạn code Python ghi rõ là minh hoạ; tên hàm SDK có thể khác theo phiên bản, xem lab chính thức để có mã chuẩn.
+
 ## v2.1.0 — 06/12/2026
 
 Hình minh hoạ và trình bày lại cho dễ đọc. Nội dung kiến thức không đổi so với v2.0.0.

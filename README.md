@@ -30,7 +30,7 @@ thức cũng dẫn vào khung thiết lập với phạm vi đã chọn sẵn.
 ## Phiên bản kiến thức
 
 Nội dung học có số phiên bản riêng, hiện ở ô **Phiên bản kiến thức** đầu màn Học kiến thức, kèm ngày
-đối chiếu nguồn, lịch sử phiên bản và danh sách trang Microsoft đã kiểm tra. Bản hiện tại: **v2.1.0
+đối chiếu nguồn, lịch sử phiên bản và danh sách trang Microsoft đã kiểm tra. Bản hiện tại: **v2.2.0
 (06/12/2026)** — xem [CHANGELOG.md](CHANGELOG.md).
 
 * `categories.ts` / `categories.en.ts` là **bản nền v1**, giữ đúng đề AI-900 (02/05/2025) để khớp ngân
@@ -151,7 +151,7 @@ src/app/components/
   icon.ts                   biểu tượng SVG (nút giao diện, nút Thiết lập)
   question-card.ts          thẻ câu hỏi cho cả 5 loại + giải thích + ảnh slide + nhãn BỔ SUNG
   study.ts                  màn hình Học kiến thức
-  diagram.ts                15 hình minh hoạ SVG (tải lười bằng @defer, đổi màu theo giao diện)
+  diagram.ts                18 hình minh hoạ SVG cho Học kiến thức và Lộ trình thi (tải lười, đổi màu theo giao diện)
   vi-box.ts                 khối bản dịch tiếng Việt
 src/app/app.ts / app.html   khung ứng dụng: thanh trên, thanh dưới, hộp thoại, phím tắt
 ```

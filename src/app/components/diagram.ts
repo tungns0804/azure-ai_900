@@ -2,6 +2,18 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { I18nService } from '../core/i18n.service';
 import { KNOWLEDGE_VERSION } from '../core/knowledge';
 import type { DiagramName } from '../core/diagrams';
+import { EXAM_TARGET, PLAN_PHASES } from '../core/plan';
+
+const DAY = 86_400_000;
+/** 'YYYY-MM-DD' → nửa đêm giờ địa phương */
+function dayOf(s: string): number {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d).getTime();
+}
+function ddmm(s: string): string {
+  const [, m, d] = s.split('-');
+  return `${d}/${m}`;
+}
 
 let seq = 0;
 
@@ -24,6 +36,9 @@ const TITLES: Record<DiagramName, Pair> = {
   rag: ['RAG: trả lời dựa trên tài liệu của bạn', 'RAG: answers grounded in your own documents'],
   agent: ['Agent: mô hình + hướng dẫn + công cụ', 'Agent: model + instructions + tools'],
   'content-understanding': ['Content Understanding: từ tệp thô ra dữ liệu có cấu trúc', 'Content Understanding: from raw files to structured data'],
+  'plan-gantt': ['Lịch 4 tuần trên một trục thời gian', 'The 4 weeks on one timeline'],
+  'foundry-lab': ['Các bước lab trên Microsoft Foundry và đoạn code đề hay hỏi', 'The Microsoft Foundry lab steps and the code the exam asks about'],
+  'exam-week': ['Tuần thi: làm gì trước, trong và sau khi thi', 'Exam week: before, during and after the exam'],
 };
 
 @Component({
@@ -443,6 +458,81 @@ const TITLES: Record<DiagramName, Pair> = {
               </text>
             </svg>
           }
+
+          <!-- ======================= LỊCH 4 TUẦN (GANTT) ======================= -->
+          @case ('plan-gantt') {
+            <svg viewBox="0 0 720 236" role="img" [attr.aria-label]="title()">
+              @for (t of gantt().ticks; track t.label) {
+                <line [attr.x1]="t.x" y1="34" [attr.x2]="t.x" [attr.y2]="gantt().bottom" class="grid" />
+                <text [attr.x]="t.x" y="24" class="c xs mut mono">{{ t.label }}</text>
+              }
+              @for (r of gantt().rows; track r.id) {
+                <g [attr.transform]="'translate(0,' + r.y + ')'">
+                  <text x="20" y="16" class="mono xs b">{{ r.label }}</text>
+                  <rect [attr.x]="r.x" y="0" [attr.width]="r.w" height="24" rx="6" [attr.class]="'gbar ' + r.state" />
+                  <text [attr.x]="r.x + 8" y="16" [attr.class]="'sm ' + (r.state === 'now' ? 'b' : '')">{{ r.title }}</text>
+                </g>
+              }
+              @if (gantt().today; as td) {
+                <line [attr.x1]="td" y1="34" [attr.x2]="td" [attr.y2]="gantt().bottom + 4" class="today" />
+                <text [attr.x]="td" [attr.y]="gantt().bottom + 20" class="c xs b today-t">{{ L('Hôm nay', 'Today') }} {{ gantt().todayLabel }}</text>
+              }
+              <line [attr.x1]="gantt().exam" y1="34" [attr.x2]="gantt().exam" [attr.y2]="gantt().bottom + 4" class="exam" />
+              <text [attr.x]="gantt().exam" [attr.y]="gantt().bottom + 20" class="c xs b exam-t">{{ L('Thi', 'Exam') }} {{ gantt().examLabel }}</text>
+            </svg>
+          }
+
+          <!-- ======================= LAB FOUNDRY ======================= -->
+          @case ('foundry-lab') {
+            <svg viewBox="0 0 720 296" role="img" [attr.aria-label]="title()">
+              <defs><marker [attr.id]="uid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah" /></marker></defs>
+              @for (st of labSteps(); track $index) {
+                <g [attr.transform]="'translate(20,' + (10 + $index * 46) + ')'">
+                  <rect x="0" y="0" width="270" height="34" rx="8" [attr.class]="st.code ? 'box xtra' : 'box acc'" />
+                  <text x="12" y="22" class="sm"><tspan class="b">{{ $index + 1 }}.</tspan> {{ st.t }}</text>
+                  @if ($index < 5) {
+                    <line x1="135" y1="35" x2="135" y2="44" class="arrow" [attr.marker-end]="mk" />
+                  }
+                </g>
+              }
+              <rect x="310" y="10" width="390" height="276" rx="10" class="code-bg" />
+              @for (ln of labCode(); track $index) {
+                <text x="324" [attr.y]="32 + $index * 18" [attr.class]="'mono xs pre ' + ln[1]">{{ ln[0] }}</text>
+              }
+              <g transform="translate(20,290)">
+                <rect x="0" y="-9" width="10" height="10" rx="2" class="box acc" /><text x="16" y="0" class="xs mut">{{ L('làm trên portal', 'in the portal') }}</text>
+                <rect x="120" y="-9" width="10" height="10" rx="2" class="box xtra" /><text x="136" y="0" class="xs mut">{{ L('viết code', 'write code') }}</text>
+              </g>
+            </svg>
+          }
+
+          <!-- ======================= TUẦN THI ======================= -->
+          @case ('exam-week') {
+            <svg viewBox="0 0 720 206" role="img" [attr.aria-label]="title()">
+              <defs><marker [attr.id]="uid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah" /></marker></defs>
+              @for (st of examSteps(); track $index) {
+                <g [attr.transform]="'translate(' + (14 + $index * 176) + ',12)'">
+                  <rect x="0" y="0" width="158" height="68" rx="9" [attr.class]="$index === 3 ? 'box strong' : 'box'" />
+                  <text x="79" y="19" class="c cap">{{ st.when }}</text>
+                  <text x="79" y="40" class="c b sm">{{ st.t }}</text>
+                  <text x="79" y="57" class="c xs mut">{{ st.s }}</text>
+                  @if ($index < 3) {
+                    <line x1="160" y1="34" x2="174" y2="34" class="arrow" [attr.marker-end]="mk" />
+                  }
+                </g>
+              }
+              <line x1="621" y1="82" x2="621" y2="114" class="arrow" [attr.marker-end]="mk" />
+              <polyline points="621,98 190,98 190,114" class="arrow" [attr.marker-end]="mk" />
+              <rect x="20" y="118" width="340" height="72" rx="9" class="box warn" />
+              <text x="34" y="140" class="b">{{ L('Chưa đậu', 'Not passed') }}</text>
+              <text x="34" y="160" class="xs">{{ L('Đọc score report → ôn đúng phần yếu', 'Read the score report → review weak areas') }}</text>
+              <text x="34" y="178" class="xs">{{ L('Thi lại sau ít nhất 24 giờ, trước 31/12', 'Retake after at least 24 hours, before 31 Dec') }}</text>
+              <rect x="380" y="118" width="320" height="72" rx="9" class="box ok" />
+              <text x="394" y="140" class="b">{{ L('Đậu', 'Passed') }}</text>
+              <text x="394" y="160" class="xs">{{ L('Nhận chứng chỉ Azure AI Fundamentals', 'You earn Azure AI Fundamentals') }}</text>
+              <text x="394" y="178" class="xs mut">{{ L('chứng chỉ Fundamentals không hết hạn', 'Fundamentals certifications do not expire') }}</text>
+            </svg>
+          }
         }
       </div>
     </figure>
@@ -517,6 +607,20 @@ const TITLES: Record<DiagramName, Pair> = {
     .pos { fill: var(--ok); font-weight: 700; }
     .neg { fill: var(--bad); font-weight: 700; }
     .key { fill: var(--extra); }
+    .pre { white-space: pre; }
+    .grid { stroke: var(--line); stroke-width: 1; }
+    .gbar { stroke-width: 1.2; }
+    .gbar.past { fill: var(--ok-bg); stroke: var(--ok-line); }
+    .gbar.now { fill: color-mix(in srgb, var(--accent-bg) 22%, var(--panel)); stroke: var(--accent-bg); stroke-width: 2.4; }
+    .gbar.next { fill: var(--panel2); stroke: var(--line2); }
+    .today { stroke: var(--extra); stroke-width: 2; stroke-dasharray: 5 3; }
+    .today-t { fill: var(--extra); }
+    .exam { stroke: var(--bad); stroke-width: 2.2; }
+    .exam-t { fill: var(--bad); }
+    .code-bg { fill: var(--bg2); stroke: var(--line2); }
+    .c-mut { fill: var(--ink3); }
+    .c-key { fill: var(--extra); }
+    .c-str { fill: var(--warn); }
   `,
 })
 export class DiagramComponent {
@@ -749,6 +853,96 @@ export class DiagramComponent {
   readonly cuInputs = computed(() =>
     this.en() ? ['Documents, forms', 'Images', 'Audio (calls)', 'Video'] : ['Tài liệu, biểu mẫu', 'Ảnh', 'Âm thanh (cuộc gọi)', 'Video'],
   );
+  /* ---------- lịch 4 tuần ---------- */
+  readonly gantt = computed(() => {
+    const first = dayOf(PLAN_PHASES[0].start);
+    const last = dayOf(PLAN_PHASES[PLAN_PHASES.length - 1].end) + DAY;
+    const x0 = 110;
+    const k = (700 - x0) / ((last - first) / DAY);
+    const xOf = (t: number) => x0 + ((t - first) / DAY) * k;
+    const n = new Date();
+    const now = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+    const short: Record<string, Pair> = {
+      w0: ['Chuẩn bị', 'Get ready'],
+      w1: ['Khái niệm AI', 'AI concepts'],
+      w2: ['Foundry: tạo sinh & agent', 'Foundry: gen AI & agents'],
+      w3: ['Foundry: văn bản, giọng nói, ảnh', 'Foundry: text, speech, vision'],
+      w4: ['Ôn và đi thi', 'Review and sit'],
+    };
+    const rows = PLAN_PHASES.map((p, i) => {
+      const a = dayOf(p.start);
+      const b = dayOf(p.end) + DAY;
+      return {
+        id: p.id,
+        y: 40 + i * 34,
+        x: xOf(a),
+        w: xOf(b) - xOf(a) - 2,
+        label: this.P(p.label),
+        title: this.P(short[p.id] ?? p.title),
+        state: now >= b ? 'past' : now >= a ? 'now' : 'next',
+      };
+    });
+    const ticks = PLAN_PHASES.map((p) => ({ x: xOf(dayOf(p.start)), label: ddmm(p.start) }));
+    const bottom = 40 + PLAN_PHASES.length * 34;
+    const exam = dayOf(EXAM_TARGET);
+    return {
+      rows,
+      ticks,
+      bottom,
+      today: now >= first && now < last ? xOf(now) + k / 2 : null,
+      todayLabel: `${String(n.getDate()).padStart(2, '0')}/${String(n.getMonth() + 1).padStart(2, '0')}`,
+      exam: xOf(exam) + k / 2,
+      examLabel: ddmm(EXAM_TARGET),
+    };
+  });
+
+  /* ---------- lab Foundry ---------- */
+  readonly labSteps = computed(() =>
+    (
+      [
+        [['Tạo project trên Foundry portal', 'Create a project in the Foundry portal'], false],
+        [['Triển khai mô hình từ model catalog', 'Deploy a model from the catalog'], false],
+        [['Thử trong playground (system prompt)', 'Try it in the playground'], false],
+        [['Viết chat client bằng Foundry SDK', 'Write a chat client with the SDK'], true],
+        [['Tạo agent: instructions + tools', 'Create an agent: instructions + tools'], false],
+        [['Viết client app gọi agent', 'Write a client app for the agent'], true],
+      ] as const
+    ).map(([t, code]) => ({ t: this.P(t), code })),
+  );
+  readonly labCode = computed<[string, string][]>(() => [
+    [this.L('# Minh hoạ bước 4 (xem lab để có mã chuẩn)', '# Sketch of step 4 (see the lab for exact code)'), 'c-mut'],
+    ['from azure.identity import DefaultAzureCredential', ''],
+    ['from azure.ai.projects import AIProjectClient', ''],
+    ['', ''],
+    ['project = AIProjectClient(', ''],
+    ['    endpoint=PROJECT_ENDPOINT,', 'c-key'],
+    ['    credential=DefaultAzureCredential())', 'c-key'],
+    ['client = project.get_openai_client()', ''],
+    ['resp = client.chat.completions.create(', ''],
+    [this.L('    model="<tên-deployment>",', '    model="<deployment-name>",'), 'c-key'],
+    ['    messages=[', 'c-key'],
+    ['      {"role": "system", "content": "…"},', 'c-str'],
+    ['      {"role": "user", "content": "…"}])', 'c-str'],
+    ['print(resp.choices[0].message.content)', ''],
+  ]);
+
+  /* ---------- tuần thi ---------- */
+  readonly examSteps = computed(() =>
+    this.en()
+      ? [
+          { when: '2–3 DAYS BEFORE', t: 'Review mistakes', s: '+ service names, vocab' },
+          { when: '1–2 DAYS BEFORE', t: 'Try the sandbox', s: 'learn the exam UI' },
+          { when: 'EXAM DAY', t: 'Check your setup', s: 'webcam, room, ID' },
+          { when: 'EXAM DAY', t: 'Sit AI-901', s: '700/1000 to pass' },
+        ]
+      : [
+          { when: '2–3 NGÀY TRƯỚC', t: 'Ôn lỗi sai', s: '+ tên dịch vụ, Từ vựng' },
+          { when: '1–2 NGÀY TRƯỚC', t: 'Thử exam sandbox', s: 'quen giao diện làm bài' },
+          { when: 'NGÀY THI', t: 'Kiểm tra thiết bị', s: 'webcam, phòng, giấy tờ' },
+          { when: 'NGÀY THI', t: 'Thi AI-901', s: 'cần 700/1000 để đậu' },
+        ],
+  );
+
   readonly cuJson = [
     ['"vendor"', '"Contoso"'],
     ['"total"', '1250000'],
