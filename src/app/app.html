@@ -1,18 +1,23 @@
 <div class="app">
-  <aside id="sidebar" [class.open]="sideOpen()">
-    <app-sidebar
-      (navigated)="closeSide()"
-      (openImport)="openImport()"
-      (openReset)="resetDlg.showModal()"
-    />
-  </aside>
+  <!-- danh sách câu hỏi chỉ dùng cho màn Luyện thi -->
+  @if (quiz.view() === 'practice') {
+    <aside id="sidebar" [class.open]="sideOpen()">
+      <app-sidebar
+        (navigated)="closeSide()"
+        (openImport)="openImport()"
+        (openReset)="resetDlg.showModal()"
+      />
+    </aside>
+  }
 
   <main>
     <div class="topwrap">
       <div class="topbar">
-        <button class="btn sm" id="menuBtn" (click)="sideOpen.set(true)">
-          {{ i18n.t('app.menu') }}
-        </button>
+        @if (quiz.view() === 'practice') {
+          <button class="btn sm" id="menuBtn" (click)="sideOpen.set(true)">
+            {{ i18n.t('app.menu') }}
+          </button>
+        }
         <div class="viewtabs" role="group" [attr.aria-label]="i18n.t('view.group')">
           <button
             [class.on]="quiz.view() === 'practice'"
@@ -159,7 +164,7 @@
   </main>
 </div>
 
-<div class="scrim" [class.on]="sideOpen()" (click)="closeSide()"></div>
+<div class="scrim" [class.on]="sideOpen() && quiz.view() === 'practice'" (click)="closeSide()"></div>
 
 <div class="toast" [class.show]="toast.visible()" role="status" aria-live="polite">
   {{ toast.message() }}

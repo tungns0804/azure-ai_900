@@ -22,7 +22,7 @@ npm run build:data   # sinh lại public/ai900-extra.json và public/ai900-vi.js
 | **Luyện thi** | Toàn bộ chức năng cũ: làm bài, chấm điểm, ⭐, lịch sử, xuất/nhập JSON… |
 | **Học kiến thức** | 5 phần thi × 51 chủ đề theo đề cương chính thức, mỗi chủ đề có mô tả tổng quan + link tài liệu Microsoft, và nút **Thi phần này / Thi chủ đề này** |
 
-Chuyển màn hình bằng hai tab ở thanh trên. Trước khi làm bài, màn **Luyện thi** mở **khung thiết lập**
+Chuyển màn hình bằng các tab ở thanh trên. Thanh bên (danh sách câu hỏi, lịch sử, xuất/nhập dữ liệu) chỉ hiện ở màn **Luyện thi**; màn Học kiến thức và Lộ trình thi dùng toàn bộ chiều ngang. Trước khi làm bài, màn **Luyện thi** mở **khung thiết lập**
 (xem mục *Giao diện* bên dưới) để chọn phạm vi, chế độ, số câu và tuỳ chọn; nút **Thiết lập** trên
 dải phạm vi mở lại khung này bất cứ lúc nào. Nút **Thi phần này / Thi chủ đề này** ở màn Học kiến
 thức cũng dẫn vào khung thiết lập với phạm vi đã chọn sẵn.
