@@ -382,6 +382,10 @@ export const PLAN_PITFALLS: Bi[] = [
     'Service names changed: Azure AI Foundry is now Microsoft Foundry; Language, Speech and Content Understanding sit under "Foundry Tools". Older AI-900 material may use the old names.',
   ],
   [
+    'Dịch vụ đã ngừng không còn là đáp án đúng: LUIS (31/03/2026), QnA Maker (31/10/2025), Anomaly Detector (01/10/2026), Speaker Recognition (30/09/2025). Azure AI Search nay mang tên Foundry IQ (Azure AI Search). Xem nhãn “ĐÃ NGỪNG / ĐỔI TÊN” ở màn Học kiến thức.',
+    'Retired services are no longer right answers: LUIS (31 Mar 2026), QnA Maker (31 Oct 2025), Anomaly Detector (1 Oct 2026), Speaker Recognition (30 Sep 2025). Azure AI Search is now Foundry IQ (Azure AI Search). Look for the “RETIRED / RENAMED” badges on the Study screen.',
+  ],
+  [
     'Đề có câu hỏi về code: cần đọc hiểu một đoạn Python gọi SDK (client, endpoint, messages) và quen REST API, SDK, CLI.',
     'Expect code questions: be able to read a short Python SDK snippet (client, endpoint, messages) and know REST APIs, SDKs and CLIs.',
   ],

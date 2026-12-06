@@ -40,7 +40,7 @@ export const DOMAIN_EN: Record<string, EnDomain> = {
   d5: {
     title: 'Generative AI on Azure',
     intro:
-      'The heaviest domain in the current exam (20–25%). The original 115-question bank predates the 2 May 2025 refresh, so every question here is a supplementary one written for this app — study the Microsoft links as well.',
+      'The heaviest domain of AI-900 (20–25%). The original 115-question bank predates the 2 May 2025 refresh, so every question here is a supplementary one written for this app — study the Microsoft links as well.',
   },
 };
 

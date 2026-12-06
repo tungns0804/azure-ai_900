@@ -2,6 +2,9 @@
  * Danh mục kiến thức AI-900, bám theo "Skills measured" chính thức của Microsoft
  * (bản hiệu lực 02/05/2025 — https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-900).
  * Mỗi chủ đề kèm mô tả tổng quan và link tài liệu Microsoft để đọc chi tiết.
+ *
+ * Đây là BẢN NỀN v1 của kiến thức, giữ đúng đề AI-900. Thay đổi về sau (đổi tên, ngừng dịch vụ,
+ * đề AI-901) ghi trong knowledge.ts dưới dạng lớp cập nhật có số phiên bản — đừng sửa thẳng ở đây.
  */
 
 import { DOMAIN_EN, TOPIC_EN } from './categories.en';
@@ -579,7 +582,7 @@ export const DOMAINS: StudyDomain[] = [
     objective: 'Describe features of generative AI workloads on Azure',
     weight: '20–25%',
     intro:
-      'Phần có tỉ trọng LỚN NHẤT trong đề thi hiện hành (20–25%). Ngân hàng 115 câu gốc lấy từ bộ slide PDF ra đời trước bản cập nhật 02/05/2025 nên không có câu nào cho phần này — toàn bộ câu hỏi ở đây là câu BỔ SUNG do ứng dụng biên soạn. Hãy học kèm các link tài liệu bên dưới.',
+      'Phần có tỉ trọng LỚN NHẤT trong đề AI-900 (20–25%). Ngân hàng 115 câu gốc lấy từ bộ slide PDF ra đời trước bản cập nhật 02/05/2025 nên không có câu nào cho phần này — toàn bộ câu hỏi ở đây là câu BỔ SUNG do ứng dụng biên soạn. Hãy học kèm các link tài liệu bên dưới.',
     groups: [
       {
         title: 'Identify features of generative AI solutions',

@@ -27,6 +27,21 @@ Chuyển màn hình bằng hai tab ở thanh trên. Trước khi làm bài, màn
 dải phạm vi mở lại khung này bất cứ lúc nào. Nút **Thi phần này / Thi chủ đề này** ở màn Học kiến
 thức cũng dẫn vào khung thiết lập với phạm vi đã chọn sẵn.
 
+## Phiên bản kiến thức
+
+Nội dung học có số phiên bản riêng, hiện ở nhãn **KIẾN THỨC vX.Y.Z** đầu màn Học kiến thức, kèm ngày
+đối chiếu nguồn, lịch sử phiên bản và danh sách trang Microsoft đã kiểm tra. Bản hiện tại: **v2.0.0
+(06/12/2026)** — xem [CHANGELOG.md](CHANGELOG.md).
+
+* `categories.ts` / `categories.en.ts` là **bản nền v1**, giữ đúng đề AI-900 (02/05/2025) để khớp ngân
+  hàng câu hỏi.
+* `knowledge.ts` là **lớp cập nhật**: ghi chú cho từng phần thi/chủ đề (ĐÃ NGỪNG, SẮP NGỪNG, ĐỔI TÊN,
+  THAY ĐỔI, GIỮ NGUYÊN), mỗi ghi chú gắn phiên bản đưa ra nó; đề cương AI-901 kèm ánh xạ sang chủ đề;
+  lịch sử phiên bản và nguồn.
+* Cập nhật lần sau: sửa `knowledge.ts`, tăng `KNOWLEDGE_VERSION` theo semver (MAJOR = đổi đề cương/kỳ thi,
+  MINOR = thêm/sửa ghi chú, PATCH = sửa chữ/link), đổi `KNOWLEDGE_CHECKED`, thêm mục vào
+  `KNOWLEDGE_CHANGELOG` và `CHANGELOG.md`.
+
 ## Câu hỏi bổ sung
 
 Ngân hàng gốc 115 câu trích từ bộ slide PDF ra đời **trước** bản cập nhật đề thi 02/05/2025 nên
@@ -116,6 +131,7 @@ data/vi-original-*.mjs      NGUỒN bản dịch tiếng Việt cho 115 câu g�
 tools/build-data.mjs        kiểm tra tính hợp lệ rồi sinh hai file JSON trong public/
 src/app/core/categories.ts  danh mục 5 phần thi / 51 chủ đề + mô tả + link Microsoft Learn
 src/app/core/categories.en.ts  bản tiếng Anh của tiêu đề và mô tả chủ đề
+src/app/core/knowledge.ts   phiên bản kiến thức: ghi chú cập nhật, đề cương AI-901, lịch sử, nguồn
 src/fonts.css               @font-face nhúng base64 (InterVar, PlexMono) — copy nguyên từ bản gốc
 src/base.css                bảng màu 4 chế độ + CSS gốc + khung thiết lập, thanh cuộn, chuyển động
 src/app/core/
