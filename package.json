@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "build:data": "node tools/build-data.mjs"
+    "build:data": "node tools/build-data.mjs",
+    "check:lessons": "node tools/check-lessons.mjs"
   },
   "prettier": {
     "overrides": [

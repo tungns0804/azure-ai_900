@@ -18,6 +18,36 @@ Mỗi lần cập nhật: tăng `KNOWLEDGE_VERSION`, đổi `KNOWLEDGE_CHECKED`,
 
 ---
 
+## v2.4.0 — 08/12/2026
+
+**Mọi chủ đề đều có bài hoạt hình.** Thêm 16 bài (tổng 21), phủ cả 51 chủ đề của màn Học kiến thức.
+
+| Phần | Bài mới → chủ đề |
+|---|---|
+| 1 | Nhận diện workload (w-overview, w-cv, w-nlp) · 6 nguyên tắc AI có trách nhiệm (7 chủ đề rai-*) · Trích xuất tài liệu (w-doc, cv-ocr) · Anomaly detection · Tài nguyên Foundry Tools |
+| 2 | Chuẩn bị dữ liệu (ml-features-labels) · Clustering / K-means · Deep learning · Azure ML: AutoML, designer, compute, endpoint (4 chủ đề) |
+| 3 | 4 bài toán thị giác (5 chủ đề cv-*) · Custom Vision |
+| 4 | Phân tích văn bản (5 chủ đề) · Giọng nói và dịch thuật (3 chủ đề) · CLU và question answering |
+| 5 | Model catalog → deployment → ứng dụng (3 chủ đề) · AI có trách nhiệm cho generative AI |
+
+**Tiến độ học** (lưu cùng nơi với kết quả làm bài, khoá `ai900:progress:v1`)
+
+- Khối “Tiến độ học” đầu màn Học kiến thức: bài đã học xong / đang học dở / tổng lượt học / chủ đề đã mở,
+  thanh tiến độ, lần học gần nhất, nút “Xoá tiến độ” (không đụng tới kết quả làm bài).
+- Mỗi thẻ bài: “Chưa học”, “Đang học · tới bước x/y” hoặc “✓ Đã học xong”, kèm “học N lần”.
+- Mỗi chủ đề: “đã mở N lần” cạnh tiêu đề. Đầu mỗi bài: “Lần học thứ N · đã xong M lần”.
+- Quy ước: mở bài = 1 lượt học; tới bước cuối = học xong (mỗi lượt tính một lần).
+
+**Kỹ thuật**
+
+- Tách dữ liệu bài: `core/lessons.ts` (tên, số bước, chủ đề — nằm trong bundle đầu) và `core/lesson-data.ts`,
+  `lesson-d1/d2/d34/d5.ts` (cảnh và các bước — tải lười cùng trình phát). Bundle đầu ~611 kB.
+- `npm run check:lessons` ([`tools/check-lessons.mjs`](tools/check-lessons.mjs)): kiểm tra bố cục (trong khung,
+  không đè nhau, chữ vừa khối, mũi tên không cắt khối khác), dữ liệu bước, số bước, mọi chủ đề có bài, bản tiếng
+  Anh không sót tiếng Việt.
+
+---
+
 ## v2.3.0 — 08/12/2026
 
 Thêm **bài học hoạt hình** ở màn Học kiến thức: lý thuyết được kể bằng một cảnh chuyển động theo từng bước,

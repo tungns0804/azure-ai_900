@@ -8,7 +8,8 @@ import { sentences } from '../core/text.util';
 import { TOPIC_DIAGRAMS } from '../core/diagrams';
 import { DiagramComponent } from './diagram';
 import { LessonComponent } from './lesson';
-import { LESSON_HOME, LESSON_LIST, LESSONS, LessonId, TOPIC_LESSONS } from '../core/lessons';
+import { ProgressService } from '../core/progress.service';
+import { LESSON_HOME, LESSON_META, LESSON_ORDER, LessonId, TOPIC_LESSONS } from '../core/lessons';
 import type { Bi } from '../core/plan';
 import {
   AI901_NEW_OBJECTIVES,
@@ -45,6 +46,19 @@ interface NoteView {
   imports: [NgTemplateOutlet, DiagramComponent, LessonComponent],
   template: `
     <div class="study">
+      <ng-template #lsStatus let-id>
+        @switch (progress.state(id)) {
+          @case ('done') {
+            <span class="ls-st" data-st="done">{{ i18n.t('study.stDone') }} · {{ i18n.t('study.stTimes', { n: progress.lesson(id)!.opens }) }}</span>
+          }
+          @case ('started') {
+            <span class="ls-st" data-st="started">{{ i18n.t('study.stStarted', { b: progress.lesson(id)!.best, n: lessonSteps(id) }) }} · {{ i18n.t('study.stTimes', { n: progress.lesson(id)!.opens }) }}</span>
+          }
+          @default {
+            <span class="ls-st">{{ i18n.t('study.stNew') }}</span>
+          }
+        }
+      </ng-template>
       <!-- ================= TỔNG QUAN ================= -->
       <section class="card intro">
         <div class="intro-top">
@@ -86,6 +100,29 @@ interface NoteView {
           }
         </div>
 
+        <div class="intro-sec" id="study-progress">
+          <div class="pg-top">
+            <div class="lbl">{{ i18n.t('study.lProgress') }}</div>
+            @if (pg().sessions || pg().topics) {
+              <button class="btn sm" (click)="resetProgress()">{{ i18n.t('study.pgReset') }}</button>
+            }
+          </div>
+          @if (pg().sessions || pg().topics) {
+            <div class="pg">
+              <div class="pg-n ok"><b>{{ pg().done }}<small>/{{ pg().total }}</small></b><span>{{ i18n.t('study.pgDone') }}</span></div>
+              <div class="pg-n warn"><b>{{ pg().started }}</b><span>{{ i18n.t('study.pgStarted') }}</span></div>
+              <div class="pg-n"><b>{{ pg().sessions }}</b><span>{{ i18n.t('study.pgSessions') }}</span></div>
+              <div class="pg-n"><b>{{ pg().topics }}<small>/{{ topicTotal() }}</small></b><span>{{ i18n.t('study.pgTopics') }}</span></div>
+            </div>
+            <div class="pg-bar" role="progressbar" [attr.aria-valuenow]="pg().done" aria-valuemin="0" [attr.aria-valuemax]="pg().total">
+              <i class="d" [style.width.%]="pct(pg().done, pg().total)"></i><i class="s" [style.width.%]="pct(pg().started, pg().total)"></i>
+            </div>
+            <p class="ls-intro">{{ i18n.t('study.pgLast', { d: fmtDay(pg().last) }) }} · {{ i18n.t('study.pgHint') }}</p>
+          } @else {
+            <p class="ls-intro">{{ i18n.t('study.pgNone') }}</p>
+          }
+        </div>
+
         <div class="intro-sec">
           <div class="lbl">{{ i18n.t('study.lLessons') }}</div>
           <p class="ls-intro">{{ i18n.t('study.lessonsLead') }}</p>
@@ -96,6 +133,7 @@ interface NoteView {
                 <span class="ls-txt">
                   <b>{{ ls.title }}</b>
                   <small>{{ i18n.t('study.lessonMeta', { n: ls.steps, m: ls.minutes }) }} · {{ ls.where }}</small>
+                  <ng-container *ngTemplateOutlet="lsStatus; context: { $implicit: ls.id }" />
                 </span>
               </button>
             }
@@ -291,6 +329,9 @@ interface NoteView {
                   <button class="topic-head" [attr.aria-expanded]="isOpen(t.id)" (click)="toggle(t.id)">
                     <span class="tw">{{ isOpen(t.id) ? '▾' : '▸' }}</span>
                     <span class="tt">{{ t.title }}</span>
+                    @if (progress.topic(t.id); as tp) {
+                      <span class="seen hide-sm" [title]="i18n.t('study.seenTip', { d: fmtDay(tp.last) })">{{ i18n.t('study.seen', { n: tp.opens }) }}</span>
+                    }
                     <span class="tbadges">
                       @if (t.ai901) {
                         <span class="kbadge a9" [title]="i18n.t('study.ai901Tip')">AI-901</span>
@@ -340,6 +381,7 @@ interface NoteView {
                               <span class="ls-txt">
                                 <b>{{ ls.title }}</b>
                                 <small>{{ i18n.t('study.lessonMeta', { n: ls.steps, m: ls.minutes }) }}</small>
+                                <ng-container *ngTemplateOutlet="lsStatus; context: { $implicit: ls.id }" />
                               </span>
                             </button>
                           }
@@ -570,6 +612,18 @@ interface NoteView {
     }
     .ls-txt { display: flex; flex-direction: column; min-width: 0; font-size: calc(13.5px * var(--cs)); line-height: 1.35; }
     .ls-txt small { color: var(--ink3); font-size: calc(12px * var(--cs)); margin-top: 2px; }
+    .ls-st { align-self: flex-start; margin-top: 5px; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; color: var(--ink3); background: var(--panel2); }
+    .ls-st[data-st='done'] { color: var(--ok); background: var(--ok-bg); }
+    .ls-st[data-st='started'] { color: var(--warn); background: var(--warn-bg); }
+    .seen { font-size: 11px; color: var(--ok); white-space: nowrap; flex: 0 0 auto; }
+    .pg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pg { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 6px 0 8px; }
+    .pg-n { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; display: flex; flex-direction: column; }
+    .pg-n b { font-size: 24px; line-height: 1.2; color: var(--ink); } .pg-n small { font-size: 14px; color: var(--ink3); }
+    .pg-n span { font-size: 12px; color: var(--ink2); }
+    .pg-n.ok b { color: var(--ok); } .pg-n.warn b { color: var(--warn); }
+    .pg-bar { display: flex; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-bottom: 8px; }
+    .pg-bar i { display: block; height: 100%; transition: width var(--t); } .pg-bar .d { background: var(--ok); } .pg-bar .s { background: var(--warn); }
     .t-obj { font-size: calc(13.5px * var(--cs)); color: var(--ink2); font-style: italic; }
     .t-links { display: flex; gap: 7px; flex-wrap: wrap; }
     .t-links a { text-decoration: none; }
@@ -643,14 +697,14 @@ export class StudyComponent {
   private readonly lessonOpen = signal<Record<string, boolean>>({});
 
   private lessonView(id: LessonId) {
-    const l = LESSONS[id];
-    return { id, title: this.i18n.pick(l.title[0], l.title[1]), steps: l.steps.length, minutes: l.minutes };
+    const l = LESSON_META[id];
+    return { id, title: this.i18n.pick(l.title[0], l.title[1]), steps: l.steps, minutes: l.minutes };
   }
 
   readonly lessonList = computed(() =>
-    LESSON_LIST.map((l) => {
-      const t = TOPIC_BY_ID[LESSON_HOME[l.id]];
-      return { ...this.lessonView(l.id), home: LESSON_HOME[l.id], where: this.i18n.pick(t.title, t.titleEn) };
+    LESSON_ORDER.map((id) => {
+      const t = TOPIC_BY_ID[LESSON_HOME[id]];
+      return { ...this.lessonView(id), home: LESSON_HOME[id], where: this.i18n.pick(t.title, t.titleEn) };
     }),
   );
 
@@ -662,6 +716,7 @@ export class StudyComponent {
   openLesson(topic: string, id: LessonId, scroll = false): void {
     this.lessonOpen.set({ ...this.lessonOpen(), [topic + '/' + id]: true });
     if (!scroll) return;
+    if (!this.open()[topic]) this.progress.openTopic(topic);
     this.open.set({ ...this.open(), [topic]: true });
     setTimeout(() => {
       document.getElementById('lesson-' + topic + '-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -775,11 +830,26 @@ export class StudyComponent {
   }
 
   toggle(id: string): void {
-    this.open.set({ ...this.open(), [id]: !this.open()[id] });
+    const opening = !this.open()[id];
+    this.open.set({ ...this.open(), [id]: opening });
+    if (opening) this.progress.openTopic(id);
+  }
+
+  /* ---------- tiến độ học ---------- */
+  readonly progress = inject(ProgressService);
+  readonly pg = this.progress.summary;
+
+  lessonSteps(id: LessonId): number {
+    return LESSON_META[id].steps;
+  }
+
+  resetProgress(): void {
+    if (confirm(this.i18n.t('study.pgResetQ'))) this.progress.reset();
   }
 
   /** Mở một chủ đề từ đề cương AI-901 và cuộn tới nó. */
   goTopic(id: string): void {
+    if (!this.open()[id]) this.progress.openTopic(id);
     this.open.set({ ...this.open(), [id]: true });
     this.flash.set(id);
     setTimeout(() => {

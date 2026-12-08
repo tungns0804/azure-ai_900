@@ -8,10 +8,13 @@ import {
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
+import { ProgressService } from '../core/progress.service';
 import { I18nService } from '../core/i18n.service';
-import { Bi, Glyph, LESSONS, LessonId, LessonNode, Tone } from '../core/lessons';
+import { Bi, Glyph, LESSON_META, LessonId, LessonNode, Tone } from '../core/lessons';
+import { LESSON_BODY } from '../core/lesson-data';
 
 /**
  * Trình phát bài học hoạt hình: cảnh SVG + khung giải thích + thanh bước.
@@ -48,6 +51,21 @@ const GLYPH: Record<Glyph, string> = {
   robot: 'M5 9h14v11H5zM12 5v4M9 14h.01M15 14h.01M9.5 17h5M12 3.5h.01M2 13v3M22 13v3',
   spark: 'M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M5 19l3.5-3.5M15.5 8.5 19 5',
   box: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
+  image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01',
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+  speaker: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM9 12l2 2 4-4',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
+  scale: 'M12 4v17M7 21h10M4 7h16M4 7l-2.5 6a2.5 2.5 0 0 0 5 0zM20 7l-2.5 6a2.5 2.5 0 0 0 5 0z',
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z',
+  people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3.5 6',
+  filter: 'M3 4h18l-7 8v7l-4 2v-9z',
+  alert: 'M12 3l10 18H2zM12 10v5M12 18h.01',
+  face: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 10h.01M15 10h.01M8.5 15a4.5 4.5 0 0 0 7 0',
+  tag: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
+  check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6',
+  wave: 'M2 16l4-6 4 4 4-8 4 10 4-6',
 };
 
 interface Box {
@@ -92,7 +110,7 @@ const reduced = (() => {
     <section class="ls" #root tabindex="0" (keydown)="key($event)" [class.paused]="paused()" [attr.aria-label]="P(lesson().title)">
       <header class="hd">
         <div class="hd-tt">
-          <div class="crumb">{{ L('BÀI HOẠT HÌNH', 'ANIMATED LESSON') }} · {{ L('Bước', 'Step') }} {{ step() + 1 }} / {{ n() }}</div>
+          <div class="crumb">{{ L('BÀI HOẠT HÌNH', 'ANIMATED LESSON') }} · {{ L('Bước', 'Step') }} {{ step() + 1 }} / {{ n() }}@if (visits()) { · <span class="visits">{{ visits() }}</span>}</div>
           <h4>{{ P(lesson().title) }}</h4>
           <p>{{ P(lesson().lead) }}</p>
         </div>
@@ -244,6 +262,7 @@ const reduced = (() => {
     .hd { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; margin-bottom: 12px; }
     .hd-tt { flex: 1 1 320px; min-width: 0; }
     .crumb, .cap, .k { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .07em; color: var(--ink3); font-weight: 600; }
+    .visits { color: var(--ok); }
     h4 { margin: 2px 0 4px; font-size: calc(18px * var(--cs)); line-height: 1.3; color: var(--ink); }
     .hd p { margin: 0; font-size: calc(13.5px * var(--cs)); color: var(--ink2); }
     .chips { display: flex; gap: 6px; }
@@ -344,6 +363,10 @@ const reduced = (() => {
 export class LessonComponent {
   readonly id = input.required<LessonId>();
   private readonly i18n = inject(I18nService);
+  private readonly progress = inject(ProgressService);
+  /** đã chạm bước cuối trong lần học này chưa */
+  private finished = false;
+  private opened = false;
   private readonly svg = viewChild<ElementRef<SVGSVGElement>>('svg');
   private readonly root = viewChild<ElementRef<HTMLElement>>('root');
 
@@ -357,7 +380,7 @@ export class LessonComponent {
   readonly auto = signal(false);
   private readonly run = signal(0);
 
-  readonly lesson = computed(() => LESSONS[this.id()]);
+  readonly lesson = computed(() => ({ ...LESSON_META[this.id()], ...LESSON_BODY[this.id()] }));
   readonly n = computed(() => this.lesson().steps.length);
   readonly cur = computed(() => this.lesson().steps[this.step()]);
   private readonly en = computed(() => this.i18n.lang() === 'en');
@@ -479,7 +502,28 @@ export class LessonComponent {
     (this.cur().card?.lines ?? []).map((l) => ({ t: this.en() ? l[1] : l[0], k: (l as readonly string[])[2] ?? null })),
   );
 
+  /** "Lần học thứ 3 · đã xong 2 lần" ở đầu bài */
+  readonly visits = computed(() => {
+    const p = this.progress.lesson(this.id());
+    if (!p) return '';
+    return this.L(`Lần học thứ ${p.opens}`, `Session ${p.opens}`) + (p.done ? this.L(` · đã xong ${p.done} lần`, ` · finished ${p.done}×`) : '');
+  });
+
   constructor() {
+    // Ghi tiến độ: mở bài = một lần học; chạm bước cuối = học xong (mỗi lần học chỉ tính một lần).
+    effect(() => {
+      const id = this.id();
+      const i = this.step();
+      untracked(() => {
+        if (!this.opened) {
+          this.opened = true;
+          this.progress.openLesson(id);
+        }
+        const last = i === this.n() - 1;
+        this.progress.reachStep(id, i, last && !this.finished);
+        if (last) this.finished = true;
+      });
+    });
     // Gói mới được vẽ → khởi động hoạt hình SMIL của chúng (begin="indefinite").
     afterRenderEffect(() => {
       this.packets();

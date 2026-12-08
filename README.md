@@ -133,7 +133,10 @@ src/app/core/categories.ts  danh mục 5 phần thi / 51 chủ đề + mô tả 
 src/app/core/categories.en.ts  bản tiếng Anh của tiêu đề và mô tả chủ đề
 src/app/core/knowledge.ts   phiên bản kiến thức: ghi chú cập nhật, đề cương AI-901, lịch sử, nguồn
 src/app/core/diagrams.ts    chủ đề nào có hình minh hoạ nào
-src/app/core/lessons.ts     5 bài hoạt hình theo từng bước (dữ liệu song ngữ) và chủ đề chứa chúng
+src/app/core/lessons.ts     21 bài hoạt hình: tên, số bước, chủ đề chứa chúng (phần nhẹ)
+src/app/core/lesson-*.ts    cảnh và các bước của từng bài (tải lười cùng trình phát)
+src/app/core/progress.service.ts  tiến độ học: bài đã học, số lần học, chủ đề đã mở
+tools/check-lessons.mjs     npm run check:lessons — kiểm tra bố cục và dữ liệu bài hoạt hình
 src/fonts.css               @font-face nhúng base64 (InterVar, PlexMono) — copy nguyên từ bản gốc
 src/base.css                bảng màu 4 chế độ + CSS gốc + khung thiết lập, thanh cuộn, chuyển động
 src/app/core/

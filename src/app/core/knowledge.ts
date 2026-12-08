@@ -19,7 +19,7 @@
 
 import type { Bi } from './plan';
 
-export const KNOWLEDGE_VERSION = '2.3.0';
+export const KNOWLEDGE_VERSION = '2.4.0';
 /** ngày đối chiếu nguồn Microsoft gần nhất (YYYY-MM-DD) */
 export const KNOWLEDGE_CHECKED = '2026-12-06';
 
@@ -88,6 +88,21 @@ export interface KnowledgeRelease {
 }
 
 export const KNOWLEDGE_CHANGELOG: KnowledgeRelease[] = [
+  {
+    version: '2.4.0',
+    date: '2026-12-08',
+    title: ['Mọi chủ đề đều có bài hoạt hình; theo dõi tiến độ học', 'An animated lesson for every topic; study progress tracking'],
+    changes: [
+      [
+        'Thêm 16 bài hoạt hình (tổng 21), đủ cho cả 51 chủ đề: nhận diện workload, 6 nguyên tắc AI có trách nhiệm, trích xuất tài liệu, anomaly detection, tài nguyên Foundry Tools, chuẩn bị dữ liệu, clustering, deep learning, Azure Machine Learning, 4 bài toán thị giác, Custom Vision, phân tích văn bản, giọng nói và dịch thuật, CLU và question answering, model catalog, AI có trách nhiệm cho generative AI.',
+        'Added 16 animated lessons (21 in total), covering all 51 topics: workloads, the 6 responsible AI principles, document extraction, anomaly detection, Foundry Tools resources, data preparation, clustering, deep learning, Azure Machine Learning, the 4 vision tasks, Custom Vision, text analysis, speech and translation, CLU and question answering, the model catalog, and responsible generative AI.',
+      ],
+      [
+        'Khối “Tiến độ học” đầu màn Học kiến thức: số bài đã học xong, đang học dở, tổng lượt học, số chủ đề đã mở, lần học gần nhất. Mỗi bài ghi “Chưa học / Đang học · tới bước x/y / Đã học xong” và số lần học; mỗi chủ đề ghi số lần đã mở.',
+        'A “Study progress” block at the top of the Study screen: lessons finished, lessons in progress, total sessions, topics opened, last study date. Every lesson shows “Not started / In progress · step x/y / Finished” and how many times it was studied; every topic shows how often it was opened.',
+      ],
+    ],
+  },
   {
     version: '2.3.0',
     date: '2026-12-08',
