@@ -18,6 +18,33 @@ Mỗi lần cập nhật: tăng `KNOWLEDGE_VERSION`, đổi `KNOWLEDGE_CHECKED`,
 
 ---
 
+## v2.5.0 — 08/12/2026
+
+Rà soát lại theo **đề cương AI-901** (29 mục tiêu): bài hiện có phủ tốt phần khái niệm nhưng phần thực hành
+trên Foundry (55–60% đề) còn thiếu. Thêm **8 bài** (tổng **29 bài**):
+
+| Bài mới | Mục tiêu AI-901 | Mở ở chủ đề |
+|---|---|---|
+| Tham số mô hình: temperature, top_p, max tokens, kiểu triển khai | deployment options and configuration parameters | gen-models, gen-openai |
+| Viết prompt hiệu quả: system, user, ví dụ, định dạng | effective system and user prompts | gen-prompt |
+| Sinh ảnh bằng mô hình tạo sinh | image-generation models · create new visual outputs | w-cv, gen-models, cv-vision-service |
+| Chat client bằng Foundry SDK | lightweight chat client (trước đây không có chủ đề) | gen-foundry |
+| Tạo agent trên portal và client app gọi agent | single-agent solution · client app for an agent (trước đây không có chủ đề) | w-conversational, gen-foundry |
+| Trợ lý giọng nói: nối dịch vụ hay mô hình đa phương thức | respond to spoken prompts | nlp-speech, nlp-speech-service |
+| Ứng dụng nhỏ gọi Foundry Tools | lightweight apps with text analysis / Speech / vision / extraction | nlp-language-service, nlp-speech-service, cv-vision-service |
+| Content Understanding cho âm thanh và video | audio and video · extraction app (trước đây không có chủ đề) | w-doc |
+
+Đoạn code trong các bài là minh hoạ, có ghi chú xem lab Microsoft Learn để có mã chuẩn.
+
+**Gắn bài vào nơi học**
+
+- Khung “Đề AI-901 hiện hành”: cả 29 mục tiêu có nút ▶ mở bài tương ứng (`OBJECTIVE_LESSONS`); nhãn của 4 mục
+  tiêu chưa có chủ đề đổi thành “MỚI — chưa có câu hỏi”.
+- Màn Lộ trình thi: 12 việc có nút ▶ mở bài ngay dưới việc đó (`PLAN_LESSONS`), có ✓ khi đã học xong.
+- `npm run check:lessons` kiểm tra thêm: mọi mục tiêu AI-901 có bài, mọi việc trong `PLAN_LESSONS` tồn tại.
+
+---
+
 ## v2.4.0 — 08/12/2026
 
 **Mọi chủ đề đều có bài hoạt hình.** Thêm 16 bài (tổng 21), phủ cả 51 chủ đề của màn Học kiến thức.

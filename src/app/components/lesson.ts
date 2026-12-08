@@ -66,6 +66,7 @@ const GLYPH: Record<Glyph, string> = {
   tag: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
   check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6',
   wave: 'M2 16l4-6 4 4 4-8 4 10 4-6',
+  key: 'M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11.5 11H21M18 11v3M15 11v2',
 };
 
 interface Box {

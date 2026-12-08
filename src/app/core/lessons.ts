@@ -12,7 +12,7 @@ export type Glyph =
   | 'user' | 'app' | 'model' | 'db' | 'doc' | 'search' | 'tool' | 'cal' | 'mail' | 'chart'
   | 'split' | 'layers' | 'text' | 'grid' | 'cloud' | 'robot' | 'spark' | 'box'
   | 'image' | 'mic' | 'speaker' | 'shield' | 'lock' | 'scale' | 'eye' | 'globe' | 'people'
-  | 'filter' | 'alert' | 'face' | 'tag' | 'check' | 'wave';
+  | 'filter' | 'alert' | 'face' | 'tag' | 'check' | 'wave' | 'key';
 
 export interface LessonNode {
   id: string;
@@ -97,15 +97,16 @@ export type LessonId =
   /* d2 */ | 'ml' | 'prep' | 'cluster' | 'deep' | 'azureml' | 'llm'
   /* d3 */ | 'vision' | 'customvision'
   /* d4 */ | 'textan' | 'clu' | 'speech'
-  /* d5 */ | 'catalog' | 'rag' | 'genrai';
+  /* d5 */ | 'catalog' | 'rag' | 'genrai'
+  /* thực hành AI-901 */ | 'params' | 'prompting' | 'imagegen' | 'sdkchat' | 'agentclient' | 'voice' | 'toolsapp' | 'cuav';
 
 /** thứ tự trong danh sách bài = thứ tự đề cương */
 export const LESSON_ORDER: LessonId[] = [
-  'workloads', 'rai', 'doc', 'search', 'agent', 'anomaly', 'resource',
+  'workloads', 'rai', 'doc', 'cuav', 'search', 'agent', 'agentclient', 'anomaly', 'resource',
   'prep', 'ml', 'cluster', 'deep', 'llm', 'azureml',
-  'vision', 'customvision',
-  'textan', 'speech', 'clu',
-  'catalog', 'rag', 'genrai',
+  'vision', 'imagegen', 'customvision',
+  'textan', 'toolsapp', 'speech', 'voice', 'clu',
+  'catalog', 'params', 'prompting', 'rag', 'sdkchat', 'genrai',
 ];
 
 export const LESSON_META: Record<LessonId, LessonMeta> = {
@@ -240,16 +241,65 @@ export const LESSON_META: Record<LessonId, LessonMeta> = {
     minutes: 4,
     steps: 8,
   },
+  /* ---------- thực hành AI-901 ---------- */
+  params: {
+    title: ['Tham số mô hình: temperature, top_p, max tokens và kiểu triển khai', 'Model settings: temperature, top_p, max tokens and deployment types'],
+    lead: ['Cùng một prompt, chỉnh tham số là ra câu trả lời khác — và chọn kiểu triển khai cho đúng nhu cầu.', 'Same prompt, different settings, different answer — and the right deployment type for the job.'],
+    minutes: 4,
+    steps: 8,
+  },
+  prompting: {
+    title: ['Viết prompt hiệu quả: system, user, ví dụ, định dạng', 'Effective prompts: system, user, examples, format'],
+    lead: ['Từ một prompt mơ hồ tới câu trả lời đúng ý, từng bước một.', 'From a vague prompt to the answer you wanted, one fix at a time.'],
+    minutes: 4,
+    steps: 8,
+  },
+  imagegen: {
+    title: ['Sinh ảnh bằng mô hình tạo sinh', 'Creating images with generative models'],
+    lead: ['Từ một câu mô tả tới bức ảnh mới: nhiễu, khử nhiễu, prompt ảnh, bộ lọc và nhãn nguồn gốc.', 'From a sentence to a brand-new picture: noise, denoising, image prompts, filters and provenance labels.'],
+    minutes: 3,
+    steps: 7,
+  },
+  sdkchat: {
+    title: ['Viết chat client bằng Foundry SDK', 'Build a chat client with the Foundry SDK'],
+    lead: ['Từ pip install tới vòng lặp chat có nhớ lịch sử: Entra ID, project endpoint, deployment, messages.', 'From pip install to a chat loop with memory: Entra ID, project endpoint, deployment, messages.'],
+    minutes: 5,
+    steps: 8,
+  },
+  agentclient: {
+    title: ['Tạo agent trên portal và viết client app gọi agent', 'Create an agent in the portal and a client app that calls it'],
+    lead: ['Tạo, thử agent trên Foundry portal; rồi app kết nối project, mở conversation, gửi tin nhắn, đọc trả lời.', 'Create and test an agent in the Foundry portal; then the app connects, opens a conversation, sends messages and reads replies.'],
+    minutes: 5,
+    steps: 8,
+  },
+  voice: {
+    title: ['Trợ lý giọng nói: nối dịch vụ hay mô hình đa phương thức', 'Voice assistants: chain services or use a multimodal model'],
+    lead: ['Hai cách trả lời câu hỏi bằng giọng nói, khi nào dùng cách nào, và realtime / voice agent.', 'Two ways to answer spoken questions, when to use which, and realtime / voice agents.'],
+    minutes: 4,
+    steps: 7,
+  },
+  toolsapp: {
+    title: ['Ứng dụng nhỏ gọi Foundry Tools: Language, Speech, Vision, Content Understanding', 'Small apps that call Foundry Tools: Language, Speech, Vision, Content Understanding'],
+    lead: ['Một khuôn chung cho mọi ứng dụng nhỏ, đoạn code minh hoạ từng dịch vụ và các lỗi hay gặp.', 'One pattern for every small app, a code sketch per service and the errors you will hit.'],
+    minutes: 5,
+    steps: 7,
+  },
+  cuav: {
+    title: ['Content Understanding cho âm thanh và video', 'Content Understanding for audio and video'],
+    lead: ['Analyzer, schema trường, bản ghi có người nói, chia đoạn video, và ứng dụng gọi bất đồng bộ.', 'Analyzers, field schemas, transcripts with speakers, video segments, and an app that calls asynchronously.'],
+    minutes: 4,
+    steps: 8,
+  },
 };
 
 /** Chủ đề nào có bài hoạt hình nào — mọi chủ đề đều có ít nhất một bài. */
 export const TOPIC_LESSONS: Record<string, LessonId[]> = {
   /* d1 */
   'w-overview': ['workloads'],
-  'w-cv': ['workloads', 'vision'],
+  'w-cv': ['workloads', 'vision', 'imagegen'],
   'w-nlp': ['workloads', 'textan'],
-  'w-conversational': ['agent'],
-  'w-doc': ['doc'],
+  'w-conversational': ['agent', 'agentclient'],
+  'w-doc': ['doc', 'cuav'],
   'w-search': ['search'],
   'w-anomaly': ['anomaly'],
   'ai-services-resource': ['resource'],
@@ -279,26 +329,26 @@ export const TOPIC_LESSONS: Record<string, LessonId[]> = {
   'cv-object-detection': ['vision'],
   'cv-ocr': ['vision', 'doc'],
   'cv-face': ['vision'],
-  'cv-vision-service': ['vision'],
+  'cv-vision-service': ['vision', 'imagegen', 'toolsapp'],
   'cv-custom-vision': ['customvision'],
   /* d4 */
   'nlp-keyphrase': ['textan'],
   'nlp-entity': ['textan'],
   'nlp-sentiment': ['textan'],
   'nlp-language-detect': ['textan'],
-  'nlp-language-service': ['textan', 'clu'],
+  'nlp-language-service': ['textan', 'toolsapp', 'clu'],
   'nlp-clu': ['clu'],
   'nlp-qna': ['clu'],
-  'nlp-speech': ['speech'],
+  'nlp-speech': ['speech', 'voice'],
   'nlp-translate': ['speech'],
-  'nlp-speech-service': ['speech'],
+  'nlp-speech-service': ['speech', 'voice', 'toolsapp'],
   /* d5 */
-  'gen-models': ['llm'],
+  'gen-models': ['llm', 'params', 'imagegen'],
   'gen-scenarios': ['catalog'],
-  'gen-prompt': ['rag'],
+  'gen-prompt': ['prompting', 'rag'],
   'gen-rai': ['genrai', 'rai'],
-  'gen-foundry': ['agent', 'rag', 'catalog'],
-  'gen-openai': ['catalog'],
+  'gen-foundry': ['catalog', 'sdkchat', 'agentclient', 'agent', 'rag'],
+  'gen-openai': ['catalog', 'params'],
   'gen-catalog': ['catalog'],
 };
 
@@ -325,4 +375,64 @@ export const LESSON_HOME: Record<LessonId, string> = {
   catalog: 'gen-catalog',
   rag: 'gen-prompt',
   genrai: 'gen-rai',
+  params: 'gen-models',
+  prompting: 'gen-prompt',
+  imagegen: 'cv-vision-service',
+  sdkchat: 'gen-foundry',
+  agentclient: 'w-conversational',
+  voice: 'nlp-speech',
+  toolsapp: 'nlp-language-service',
+  cuav: 'w-doc',
+};
+
+/** Việc nào ở màn Lộ trình thi mở được bài hoạt hình nào (khoá = id việc trong core/plan.ts). */
+export const PLAN_LESSONS: Record<string, LessonId[]> = {
+  'w1-rai': ['rai'],
+  'w1-genai': ['llm', 'params'],
+  'w1-model': ['catalog', 'params'],
+  'w1-workloads': ['workloads'],
+  'w2-deploy': ['catalog'],
+  'w2-prompt': ['prompting', 'rag'],
+  'w2-sdk': ['sdkchat'],
+  'w2-agent': ['agent', 'agentclient'],
+  'w3-text': ['textan', 'toolsapp'],
+  'w3-speech': ['speech', 'voice'],
+  'w3-vision': ['vision', 'imagegen'],
+  'w3-cu': ['doc', 'cuav'],
+};
+
+/**
+ * Mục tiêu nào trong đề cương AI-901 học bằng bài hoạt hình nào. Khoá = câu tiếng Anh nguyên văn
+ * (Ai901Objective.text trong core/knowledge.ts). tools/check-lessons.mjs bảo đảm không mục tiêu nào bị sót.
+ */
+export const OBJECTIVE_LESSONS: Record<string, LessonId[]> = {
+  'Describe considerations for fairness in an AI solution': ['rai'],
+  'Describe considerations for reliability and safety in an AI solution': ['rai'],
+  'Describe considerations for privacy and security in an AI solution': ['rai'],
+  'Describe considerations for inclusiveness in an AI solution': ['rai'],
+  'Describe considerations for transparency in an AI solution': ['rai'],
+  'Describe considerations for accountability in an AI solution': ['rai', 'genrai'],
+  'Describe how generative AI models work': ['llm'],
+  'Identify an appropriate AI model, based on capabilities': ['catalog'],
+  'Identify appropriate model deployment options and configuration parameters': ['params', 'catalog'],
+  'Identify scenarios for common AI workloads, including generative and agentic AI, text analysis, speech, computer vision, and information extraction': ['workloads', 'agent'],
+  'Describe common text analysis techniques, including keyword extraction, entity detection, sentiment analysis, and summarization': ['textan'],
+  'Identify features and capabilities of speech recognition and speech synthesis': ['speech'],
+  'Identify features and capabilities of computer vision and image-generation models': ['vision', 'imagegen'],
+  'Identify techniques to extract information from text, images, audio, and videos': ['doc', 'cuav'],
+  'Create effective system and user prompts for generative AI models': ['prompting', 'rag'],
+  'Deploy a model and interact with it in the Foundry portal': ['catalog', 'params'],
+  'Create a lightweight chat client application by using the Foundry SDK': ['sdkchat'],
+  'Create and test a single-agent solution in the Foundry portal': ['agent', 'agentclient'],
+  'Create a lightweight client application for an agent': ['agentclient'],
+  'Build a lightweight application that includes text analysis': ['toolsapp', 'textan'],
+  'Respond to spoken prompts by using a deployed multimodal model': ['voice'],
+  'Build a lightweight application by using Azure Speech in Foundry Tools': ['toolsapp', 'speech'],
+  'Interpret visual input in prompts by using a deployed multimodal model': ['vision'],
+  'Create new visual outputs by using generative models': ['imagegen'],
+  'Build a lightweight application that includes vision capabilities': ['toolsapp', 'vision'],
+  'Extract information from documents and forms by using Azure Content Understanding in Foundry Tools': ['doc'],
+  'Extract information from images by using Content Understanding': ['doc', 'vision'],
+  'Extract information from audio and video by using Content Understanding': ['cuav'],
+  'Build a lightweight application with information extraction capabilities by using Content Understanding': ['cuav', 'toolsapp'],
 };

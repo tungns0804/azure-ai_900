@@ -7,6 +7,7 @@ import { BODIES_D1 } from './lesson-d1';
 import { BODIES_D2 } from './lesson-d2';
 import { BODIES_D34 } from './lesson-d34';
 import { BODIES_D5 } from './lesson-d5';
+import { BODIES_AI901 } from './lesson-ai901';
 
 /* ============================================================================ RAG */
 const RAG: LessonBody = {
@@ -675,4 +676,5 @@ export const LESSON_BODY: Record<LessonId, LessonBody> = {
   ...BODIES_D2,
   ...BODIES_D34,
   ...BODIES_D5,
+  ...BODIES_AI901,
 };

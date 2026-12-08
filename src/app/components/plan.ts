@@ -4,6 +4,9 @@ import { I18nService } from '../core/i18n.service';
 import { StorageService } from '../core/storage.service';
 import { sentences } from '../core/text.util';
 import { DiagramComponent } from './diagram';
+import { LessonComponent } from './lesson';
+import { LESSON_META, LessonId, PLAN_LESSONS } from '../core/lessons';
+import { ProgressService } from '../core/progress.service';
 import {
   Bi,
   EXAM_TARGET,
@@ -53,7 +56,7 @@ function leadDetail(text: string): { lead: string; detail: string } {
 @Component({
   selector: 'app-plan',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DiagramComponent],
+  imports: [DiagramComponent, LessonComponent],
   template: `
     <div class="plan">
       <!-- ================= TỔNG QUAN ================= -->
@@ -166,8 +169,13 @@ function leadDetail(text: string): { lead: string; detail: string } {
                       }
                     </span>
                   </label>
-                  @if (t.links.length || t.practice.length || t.diagram) {
+                  @if (t.links.length || t.practice.length || t.diagram || t.lessons.length) {
                     <div class="acts">
+                      @for (l of t.lessons; track l.id) {
+                        <button class="btn sm ls-btn" [class.on]="isLessonShown(t.id, l.id)" [attr.aria-expanded]="isLessonShown(t.id, l.id)" (click)="toggleLesson(t.id, l.id)">
+                          ▶ {{ l.title }}@if (progress.state(l.id) === 'done') { <span class="ls-ok"> ✓</span>}
+                        </button>
+                      }
                       @if (t.diagram) {
                         <button class="btn sm dg-btn" [attr.aria-expanded]="isShown(t.id)" (click)="toggleDiagram(t.id)">
                           {{ isShown(t.id) ? '▾' : '▸' }} {{ i18n.t(isShown(t.id) ? 'plan.hideDiagram' : 'plan.showDiagram') }}
@@ -182,6 +190,17 @@ function leadDetail(text: string): { lead: string; detail: string } {
                         <a class="btn sm" [href]="l.url" target="_blank" rel="noopener">{{ l.label }} ↗</a>
                       }
                     </div>
+                  }
+                  @for (l of t.lessons; track l.id) {
+                    @if (isLessonShown(t.id, l.id)) {
+                      <div class="t-dg">
+                        @defer {
+                          <app-lesson [id]="l.id" />
+                        } @placeholder {
+                          <div class="dg-ph"></div>
+                        }
+                      </div>
+                    }
                   }
                   @if (t.diagram && isShown(t.id)) {
                     <div class="t-dg">
@@ -346,6 +365,9 @@ function leadDetail(text: string): { lead: string; detail: string } {
     .acts a { text-decoration: none; }
     .prac { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 40%, var(--line2)); }
     .dg-btn { color: var(--extra); border-color: var(--extra-line); background: var(--extra-bg); font-weight: 650; }
+    .ls-btn { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); font-weight: 650; text-align: left; }
+    .ls-btn.on { background: color-mix(in srgb, var(--amber) 12%, var(--panel)); }
+    .ls-ok { color: var(--ok); }
     .t-dg { margin: 12px 0 0 30px; }
 
     /* ---------- dễ mất điểm ---------- */
@@ -450,6 +472,7 @@ export class PlanComponent {
         id: t.id,
         ...leadDetail(this.pick(t.text)),
         diagram: t.diagram ?? null,
+        lessons: (PLAN_LESSONS[t.id] ?? []).map((id) => ({ id, title: this.pick(LESSON_META[id].title) })),
         links: (t.links ?? []).map((l) => ({ url: l.url, label: this.pick(l.label) })),
         practice: (t.practice ?? []).map((c) => ({ id: c, name: this.quiz.labelFor(c) ?? c })),
       })),
@@ -462,6 +485,19 @@ export class PlanComponent {
 
   isShown(id: string): boolean {
     return !!this.shown()[id];
+  }
+
+  readonly progress = inject(ProgressService);
+  /** bài hoạt hình nào đang mở dưới việc nào */
+  private readonly lessonShown = signal<Record<string, boolean>>({});
+
+  isLessonShown(task: string, id: LessonId): boolean {
+    return !!this.lessonShown()[task + '/' + id];
+  }
+
+  toggleLesson(task: string, id: LessonId): void {
+    const k = task + '/' + id;
+    this.lessonShown.set({ ...this.lessonShown(), [k]: !this.lessonShown()[k] });
   }
 
   toggleDiagram(id: string): void {

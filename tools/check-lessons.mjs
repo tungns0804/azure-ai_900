@@ -5,11 +5,11 @@ import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 
 const out = await build({
-  stdin: { contents: "export * from './src/app/core/lessons'; export { LESSON_BODY } from './src/app/core/lesson-data';", resolveDir: '.', loader: 'ts' },
+  stdin: { contents: "export * from './src/app/core/lessons'; export { LESSON_BODY } from './src/app/core/lesson-data'; export { AI901_OUTLINE } from './src/app/core/knowledge';", resolveDir: '.', loader: 'ts' },
   bundle: true, format: 'esm', write: false, platform: 'node',
 });
 const m = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
-const { LESSON_META, LESSON_BODY, LESSON_ORDER, TOPIC_LESSONS, LESSON_HOME } = m;
+const { LESSON_META, LESSON_BODY, LESSON_ORDER, TOPIC_LESSONS, LESSON_HOME, PLAN_LESSONS, OBJECTIVE_LESSONS, AI901_OUTLINE } = m;
 
 const W = 760, H = 300, NH = 56;
 const err = [], warn = [];
@@ -118,6 +118,22 @@ for (const [t, ls] of Object.entries(TOPIC_LESSONS)) {
   for (const l of ls) if (!ids.has(l)) err.push(`${t}: bài ${l} không tồn tại`);
 }
 for (const [l, t] of Object.entries(LESSON_HOME)) if (!TOPIC_LESSONS[t]?.includes(l)) err.push(`LESSON_HOME ${l} → ${t} nhưng chủ đề đó không chứa bài`);
+
+// việc trong Lộ trình thi
+const planIds = [...readFileSync('src/app/core/plan.ts', 'utf8').matchAll(/id: '(w\d-[a-z0-9-]+)'/g)].map((x) => x[1]);
+for (const [t, ls] of Object.entries(PLAN_LESSONS)) {
+  if (!planIds.includes(t)) err.push(`PLAN_LESSONS: không có việc ${t} trong plan.ts`);
+  for (const l of ls) if (!ids.has(l)) err.push(`PLAN_LESSONS ${t}: bài ${l} không tồn tại`);
+}
+// mọi mục tiêu AI-901 đều có bài
+const objs = AI901_OUTLINE.flatMap((a) => a.sections.flatMap((s) => s.objectives.map((o) => o.text)));
+for (const o of objs) if (!OBJECTIVE_LESSONS[o]?.length) err.push(`mục tiêu AI-901 chưa có bài: “${o}”`);
+for (const [o, ls] of Object.entries(OBJECTIVE_LESSONS)) {
+  if (!objs.includes(o)) err.push(`OBJECTIVE_LESSONS có mục tiêu lạ: “${o}”`);
+  for (const l of ls) if (!ids.has(l)) err.push(`mục tiêu “${o}”: bài ${l} không tồn tại`);
+}
+console.log(`${objs.length} mục tiêu AI-901 đều có bài`);
+for (const l of ids) if (!Object.values(TOPIC_LESSONS).some((x) => x.includes(l))) err.push(`bài ${l} không nằm trong chủ đề nào`);
 
 console.log(`${ids.size} bài · ${topics.length} chủ đề · ${err.length} lỗi · ${warn.length} cảnh báo`);
 for (const e of err) console.log('LỖI  ', e);

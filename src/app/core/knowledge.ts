@@ -19,7 +19,7 @@
 
 import type { Bi } from './plan';
 
-export const KNOWLEDGE_VERSION = '2.4.0';
+export const KNOWLEDGE_VERSION = '2.5.0';
 /** ngày đối chiếu nguồn Microsoft gần nhất (YYYY-MM-DD) */
 export const KNOWLEDGE_CHECKED = '2026-12-06';
 
@@ -88,6 +88,21 @@ export interface KnowledgeRelease {
 }
 
 export const KNOWLEDGE_CHANGELOG: KnowledgeRelease[] = [
+  {
+    version: '2.5.0',
+    date: '2026-12-08',
+    title: ['Bài hoạt hình cho phần thực hành AI-901', 'Animated lessons for the AI-901 hands-on part'],
+    changes: [
+      [
+        'Rà soát đề cương AI-901 và thêm 8 bài cho các mục tiêu chưa có bài dạy đúng: tham số mô hình và kiểu triển khai, viết prompt hiệu quả, sinh ảnh, chat client bằng Foundry SDK, client app gọi agent, trợ lý giọng nói với mô hình đa phương thức, ứng dụng nhỏ gọi Foundry Tools, Content Understanding cho âm thanh và video. Tổng cộng 29 bài.',
+        'Reviewed the AI-901 outline and added 8 lessons for objectives no lesson taught properly: model settings and deployment types, effective prompts, image generation, a Foundry SDK chat client, an agent client app, voice assistants with multimodal models, small apps that call Foundry Tools, and Content Understanding for audio and video. 29 lessons in total.',
+      ],
+      [
+        'Cả 29 mục tiêu trong khung “Đề AI-901 hiện hành” đều có nút ▶ mở bài tương ứng; 12 việc ở màn Lộ trình thi có nút mở bài ngay tại chỗ, kèm dấu ✓ khi đã học xong.',
+        'All 29 objectives in the “Current AI-901 exam” panel now have ▶ buttons that open their lessons; 12 tasks on the Exam plan screen open lessons in place, with a ✓ once finished.',
+      ],
+    ],
+  },
   {
     version: '2.4.0',
     date: '2026-12-08',

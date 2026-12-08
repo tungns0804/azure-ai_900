@@ -9,7 +9,7 @@ import { TOPIC_DIAGRAMS } from '../core/diagrams';
 import { DiagramComponent } from './diagram';
 import { LessonComponent } from './lesson';
 import { ProgressService } from '../core/progress.service';
-import { LESSON_HOME, LESSON_META, LESSON_ORDER, LessonId, TOPIC_LESSONS } from '../core/lessons';
+import { LESSON_HOME, LESSON_META, LESSON_ORDER, LessonId, OBJECTIVE_LESSONS, TOPIC_LESSONS } from '../core/lessons';
 import type { Bi } from '../core/plan';
 import {
   AI901_NEW_OBJECTIVES,
@@ -250,6 +250,15 @@ interface NoteView {
                             <span class="chip chip-new">{{ i18n.t('study.ai901New') }}</span>
                           }
                         </div>
+                        @if (o.lessons.length) {
+                          <div class="a9-chips">
+                            @for (l of o.lessons; track l.id) {
+                              <button class="chip chip-ls" (click)="openLesson(l.home, l.id, true)">
+                                ▶ {{ l.title }}@if (progress.state(l.id) === 'done') { ✓}
+                              </button>
+                            }
+                          </div>
+                        }
                       </li>
                     }
                   </ol>
@@ -539,6 +548,7 @@ interface NoteView {
       transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
     }
     .chip:hover { color: var(--amber); border-color: var(--amber); }
+    .chip-ls { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); font-weight: 600; text-align: left; }
     .chip-new { cursor: default; color: var(--warn); border-color: var(--warn-line); background: var(--warn-bg); font-weight: 650; }
     .chip-new:hover { color: var(--warn); border-color: var(--warn-line); }
 
@@ -779,6 +789,11 @@ export class StudyComponent {
         objectives: s.objectives.map((o) => ({
           text: o.text,
           vi: en ? '' : o.vi,
+          lessons: (OBJECTIVE_LESSONS[o.text] ?? []).map((id) => ({
+            id,
+            home: LESSON_HOME[id],
+            title: this.i18n.pick(LESSON_META[id].title[0], LESSON_META[id].title[1]),
+          })),
           topics: o.topics.map((id) => {
             const t = TOPIC_BY_ID[id];
             return { id, title: this.i18n.pick(t.title, t.titleEn) };
