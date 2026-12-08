@@ -18,6 +18,33 @@ Mỗi lần cập nhật: tăng `KNOWLEDGE_VERSION`, đổi `KNOWLEDGE_CHECKED`,
 
 ---
 
+## v2.3.0 — 08/12/2026
+
+Thêm **bài học hoạt hình** ở màn Học kiến thức: lý thuyết được kể bằng một cảnh chuyển động theo từng bước,
+thay vì chỉ có chữ. Nội dung kiến thức không đổi.
+
+**Năm bài, mỗi bài 7 bước**
+
+| Bài | Mở ở chủ đề |
+|---|---|
+| Mô hình ngôn ngữ viết câu trả lời như thế nào (token → embedding → attention → xác suất → lặp) | ml-transformer, gen-models |
+| RAG: vấn đề bịa đặt, rồi Retrieve – Augment – Generate | gen-prompt, gen-foundry |
+| Agent: mô hình + instructions + tools, tool calling, thread | gen-foundry, w-conversational |
+| Knowledge mining: indexer → skillset → index → knowledge store | w-search |
+| Vòng đời mô hình ML: chia dữ liệu, huấn luyện, kiểm định, chỉ số, triển khai | ml-techniques, ml-regression, ml-classification, ml-train-validate, ml-evaluate |
+
+**Trình phát**
+
+- Cảnh SVG: khối xuất hiện dần, gói dữ liệu chạy dọc mũi tên, khối đang nói tới sáng lên, khối khác mờ đi.
+- Ô trạng thái (ví dụ “Mô hình thấy tài liệu: không → có”), khung chi tiết (prompt, bảng xác suất, JSON…),
+  danh sách “Bạn sẽ học” tự tích theo bước, mục “Điều gì vừa đổi”.
+- Lùi/Tiếp, thanh bước bấm được, Phát lại, Tạm dừng, Tự chạy, toàn màn hình; phím ← → R Space.
+- Màn hẹp: khung xếp một cột, cảnh tự cuộn tới khối đang nhấn. Tôn trọng `prefers-reduced-motion`.
+- Mã trình phát tải lười (chunk riêng ~26 kB) khi mở bài đầu tiên.
+- Nâng ngưỡng cảnh báo bundle đầu (600 → 700 kB) và CSS component (12 → 14 kB).
+
+---
+
 ## v2.2.0 — 06/12/2026
 
 Màn **Lộ trình thi** trình bày lại theo cùng cách với màn Học kiến thức. Nội dung lộ trình không đổi.

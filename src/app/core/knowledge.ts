@@ -19,7 +19,7 @@
 
 import type { Bi } from './plan';
 
-export const KNOWLEDGE_VERSION = '2.2.0';
+export const KNOWLEDGE_VERSION = '2.3.0';
 /** ngày đối chiếu nguồn Microsoft gần nhất (YYYY-MM-DD) */
 export const KNOWLEDGE_CHECKED = '2026-12-06';
 
@@ -88,6 +88,25 @@ export interface KnowledgeRelease {
 }
 
 export const KNOWLEDGE_CHANGELOG: KnowledgeRelease[] = [
+  {
+    version: '2.3.0',
+    date: '2026-12-08',
+    title: ['Bài học hoạt hình theo từng bước', 'Step-by-step animated lessons'],
+    changes: [
+      [
+        'Thêm 5 bài hoạt hình (7 bước mỗi bài): mô hình ngôn ngữ sinh câu trả lời, RAG, agent dùng công cụ, knowledge mining, vòng đời mô hình machine learning.',
+        'Added 5 animated lessons (7 steps each): how a language model writes, RAG, agents using tools, knowledge mining, and the machine learning model lifecycle.',
+      ],
+      [
+        'Mỗi bước: dữ liệu chạy giữa các khối, khối liên quan sáng lên, khung bên cạnh giải thích, ô trạng thái và danh sách “Bạn sẽ học” cập nhật theo bước.',
+        'Every step: data moves between the boxes, the relevant box lights up, a side panel explains it, and the status tiles and “You’ll learn” list update as you go.',
+      ],
+      [
+        'Điều khiển: Lùi/Tiếp, Phát lại, Tạm dừng, Tự chạy, toàn màn hình; phím ← → R Space. Mở từ danh sách “Học bằng hình động” đầu trang hoặc trong 11 chủ đề liên quan.',
+        'Controls: Back/Next, Replay, Pause, Autoplay, full screen; keys ← → R Space. Open them from the “Learn by watching” list at the top or inside 11 related topics.',
+      ],
+    ],
+  },
   {
     version: '2.2.0',
     date: '2026-12-06',

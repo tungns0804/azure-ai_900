@@ -307,6 +307,13 @@ export const STRINGS = {
   'study.lObjective': ['MỤC TIÊU ĐỀ THI (AI-900)', 'EXAM OBJECTIVE (AI-900)'],
   'study.lPoints': ['NỘI DUNG CHÍNH', 'KEY POINTS'],
   'study.lVisual': ['HÌNH MINH HOẠ', 'DIAGRAM'],
+  'study.lLesson': ['BÀI HOẠT HÌNH', 'ANIMATED LESSON'],
+  'study.lLessons': ['HỌC BẰNG HÌNH ĐỘNG', 'LEARN BY WATCHING'],
+  'study.lessonsLead': [
+    'Mỗi bài là một cảnh chuyển động theo từng bước: dữ liệu chạy giữa các khối, bên cạnh giải thích chuyện vừa xảy ra. Bấm để mở trong chủ đề tương ứng.',
+    'Each lesson is a step-by-step animated scene: data moves between the boxes while the side panel explains what just happened. Click to open it in its topic.',
+  ],
+  'study.lessonMeta': ['{n} bước · {m} phút', '{n} steps · {m} min'],
   'study.lLinks': ['TÀI LIỆU VÀ LUYỆN TẬP', 'DOCS AND PRACTICE'],
   'study.diagramLoading': ['Đang tải hình…', 'Loading diagram…'],
   'study.extraLabel': ['Câu bổ sung:', 'Supplementary questions:'],

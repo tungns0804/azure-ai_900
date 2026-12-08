@@ -7,6 +7,8 @@ import { I18nService } from '../core/i18n.service';
 import { sentences } from '../core/text.util';
 import { TOPIC_DIAGRAMS } from '../core/diagrams';
 import { DiagramComponent } from './diagram';
+import { LessonComponent } from './lesson';
+import { LESSON_HOME, LESSON_LIST, LESSONS, LessonId, TOPIC_LESSONS } from '../core/lessons';
 import type { Bi } from '../core/plan';
 import {
   AI901_NEW_OBJECTIVES,
@@ -40,7 +42,7 @@ interface NoteView {
 @Component({
   selector: 'app-study',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, DiagramComponent],
+  imports: [NgTemplateOutlet, DiagramComponent, LessonComponent],
   template: `
     <div class="study">
       <!-- ================= TỔNG QUAN ================= -->
@@ -82,6 +84,22 @@ interface NoteView {
           } @placeholder {
             <div class="dg-ph">{{ i18n.t('study.diagramLoading') }}</div>
           }
+        </div>
+
+        <div class="intro-sec">
+          <div class="lbl">{{ i18n.t('study.lLessons') }}</div>
+          <p class="ls-intro">{{ i18n.t('study.lessonsLead') }}</p>
+          <div class="ls-list">
+            @for (ls of lessonList(); track ls.id) {
+              <button class="ls-card" (click)="openLesson(ls.home, ls.id, true)">
+                <span class="ls-play">▶</span>
+                <span class="ls-txt">
+                  <b>{{ ls.title }}</b>
+                  <small>{{ i18n.t('study.lessonMeta', { n: ls.steps, m: ls.minutes }) }} · {{ ls.where }}</small>
+                </span>
+              </button>
+            }
+          </div>
         </div>
 
         <div class="intro-sec">
@@ -307,6 +325,26 @@ interface NoteView {
                           }
                         </ul>
                       </div>
+                      @for (ls of t.lessons; track ls.id) {
+                        <div class="tb" [id]="'lesson-' + t.id + '-' + ls.id">
+                          <div class="lbl">{{ i18n.t('study.lLesson') }}</div>
+                          @if (isLessonOpen(t.id, ls.id)) {
+                            @defer {
+                              <app-lesson [id]="ls.id" />
+                            } @placeholder {
+                              <div class="dg-ph">{{ i18n.t('study.diagramLoading') }}</div>
+                            }
+                          } @else {
+                            <button class="ls-card wide" (click)="openLesson(t.id, ls.id)">
+                              <span class="ls-play">▶</span>
+                              <span class="ls-txt">
+                                <b>{{ ls.title }}</b>
+                                <small>{{ i18n.t('study.lessonMeta', { n: ls.steps, m: ls.minutes }) }}</small>
+                              </span>
+                            </button>
+                          }
+                        </div>
+                      }
                       @for (dg of t.diagrams; track dg) {
                         <div class="tb">
                           @defer (on viewport) {
@@ -517,6 +555,21 @@ interface NoteView {
     }
     @keyframes topicIn { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: none; } }
     .tb { margin-top: 14px; }
+    .ls-intro { margin: 0 0 8px; font-size: calc(13.5px * var(--cs)); color: var(--ink2); }
+    .ls-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+    .ls-card {
+      display: flex; gap: 10px; align-items: center; text-align: left; width: 100%;
+      border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); padding: 10px 12px; color: var(--ink);
+      transition: border-color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+    }
+    .ls-card:hover { border-color: var(--amber); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .ls-card.wide { background: color-mix(in srgb, var(--amber) 6%, var(--panel)); }
+    .ls-play {
+      flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--amber); color: var(--accent-ink); font-size: 13px; padding-left: 2px;
+    }
+    .ls-txt { display: flex; flex-direction: column; min-width: 0; font-size: calc(13.5px * var(--cs)); line-height: 1.35; }
+    .ls-txt small { color: var(--ink3); font-size: calc(12px * var(--cs)); margin-top: 2px; }
     .t-obj { font-size: calc(13.5px * var(--cs)); color: var(--ink2); font-style: italic; }
     .t-links { display: flex; gap: 7px; flex-wrap: wrap; }
     .t-links a { text-decoration: none; }
@@ -585,6 +638,35 @@ export class StudyComponent {
   readonly outlineOpen = signal(false);
   /** chủ đề vừa được mở từ đề cương AI-901, để tô sáng trong chốc lát */
   readonly flash = signal<string | null>(null);
+
+  /* ---------- bài hoạt hình ---------- */
+  private readonly lessonOpen = signal<Record<string, boolean>>({});
+
+  private lessonView(id: LessonId) {
+    const l = LESSONS[id];
+    return { id, title: this.i18n.pick(l.title[0], l.title[1]), steps: l.steps.length, minutes: l.minutes };
+  }
+
+  readonly lessonList = computed(() =>
+    LESSON_LIST.map((l) => {
+      const t = TOPIC_BY_ID[LESSON_HOME[l.id]];
+      return { ...this.lessonView(l.id), home: LESSON_HOME[l.id], where: this.i18n.pick(t.title, t.titleEn) };
+    }),
+  );
+
+  isLessonOpen(topic: string, id: LessonId): boolean {
+    return !!this.lessonOpen()[topic + '/' + id];
+  }
+
+  /** Mở bài hoạt hình trong chủ đề; từ danh sách đầu trang thì mở cả chủ đề rồi cuộn tới bài. */
+  openLesson(topic: string, id: LessonId, scroll = false): void {
+    this.lessonOpen.set({ ...this.lessonOpen(), [topic + '/' + id]: true });
+    if (!scroll) return;
+    this.open.set({ ...this.open(), [topic]: true });
+    setTimeout(() => {
+      document.getElementById('lesson-' + topic + '-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
 
   private pickBi(b: Bi): string {
     return this.i18n.lang() === 'en' ? b[1] : b[0];
@@ -675,6 +757,7 @@ export class StudyComponent {
             note: this.noteView(TOPIC_NOTES[t.id]),
             ai901: AI901_TOPICS.has(t.id),
             diagrams: TOPIC_DIAGRAMS[t.id] ?? [],
+            lessons: (TOPIC_LESSONS[t.id] ?? []).map((id) => this.lessonView(id)),
           })),
         })),
       };

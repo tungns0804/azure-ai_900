@@ -133,6 +133,7 @@ src/app/core/categories.ts  danh mục 5 phần thi / 51 chủ đề + mô tả 
 src/app/core/categories.en.ts  bản tiếng Anh của tiêu đề và mô tả chủ đề
 src/app/core/knowledge.ts   phiên bản kiến thức: ghi chú cập nhật, đề cương AI-901, lịch sử, nguồn
 src/app/core/diagrams.ts    chủ đề nào có hình minh hoạ nào
+src/app/core/lessons.ts     5 bài hoạt hình theo từng bước (dữ liệu song ngữ) và chủ đề chứa chúng
 src/fonts.css               @font-face nhúng base64 (InterVar, PlexMono) — copy nguyên từ bản gốc
 src/base.css                bảng màu 4 chế độ + CSS gốc + khung thiết lập, thanh cuộn, chuyển động
 src/app/core/
@@ -152,6 +153,7 @@ src/app/components/
   question-card.ts          thẻ câu hỏi cho cả 5 loại + giải thích + ảnh slide + nhãn BỔ SUNG
   study.ts                  màn hình Học kiến thức
   diagram.ts                18 hình minh hoạ SVG cho Học kiến thức và Lộ trình thi (tải lười, đổi màu theo giao diện)
+  lesson.ts                 trình phát bài hoạt hình: cảnh SVG chuyển động, khung giải thích, thanh bước, phím tắt
   vi-box.ts                 khối bản dịch tiếng Việt
 src/app/app.ts / app.html   khung ứng dụng: thanh trên, thanh dưới, hộp thoại, phím tắt
 ```
